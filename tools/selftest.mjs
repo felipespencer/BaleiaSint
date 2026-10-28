@@ -123,6 +123,21 @@ conferir('808 tem choke no chimbal fechado', KITS[0].pecas[3].choke && KITS[0].p
 conferir('2 kits: 808 e 909', KITS.map((k) => k.nome), ['808', '909']);
 conferir('909 tem ride e crash', [KITS[1].pecas[6].tipo, KITS[1].pecas[7].tipo], ['ride', 'crash']);
 
+/* ---- estado.js ---- */
+const { guardar, carregar, validarEstado, apagar } = await import('../estado.js');
+const arm2 = { dados: {}, getItem(k) { return this.dados[k] ?? null; }, setItem(k, v) { this.dados[k] = v; }, removeItem(k) { delete this.dados[k]; } };
+conferir('sem nada guardado → null', carregar(arm2), null);
+const est = { timbre: 3, kit: 1, parametros: [{ corte: 0.2 }, {}, {}, {}, {}, {}, {}, { volume: 0.9 }], ajustes: [[{ afinacao: 5 }], [{}, { decaimento: 2 }]], ajustesKit: [{ nivel: 0.5 }, {}] };
+guardar(arm2, est);
+const volta = carregar(arm2);
+conferir('timbre e kit voltam', [volta.timbre, volta.kit], [3, 1]);
+conferir('parâmetros voltam', [volta.parametros[0].corte, volta.parametros[7].volume, Object.keys(volta.parametros[1]).length], [0.2, 0.9, 0]);
+conferir('ajustes voltam com padrão no que faltou', [volta.ajustes[0][0].afinacao, volta.ajustes[0][0].nivel, volta.ajustes[1][1].decaimento, volta.ajustesKit[0].nivel, volta.ajustesKit[1].nivel], [5, 1, 2, 0.5, 1]);
+const lixo = validarEstado({ timbre: 99, kit: -1, parametros: 'x', ajustes: [[{ afinacao: 'alto', nivel: 50 }]], ajustesKit: 7 });
+conferir('lixo vira padrão', [lixo.timbre, lixo.kit, lixo.parametros.length, lixo.ajustes[0][0].afinacao, lixo.ajustes[0][0].nivel, lixo.ajustesKit.length], [0, 0, 8, 0, 1, 2]);
+arm2.setItem('mpk.estado', '{nao e json'); conferir('json quebrado → null', carregar(arm2), null);
+apagar(arm2); conferir('apagar limpa', carregar(arm2), null);
+
 /* ---- resultado ---- */
 if (falhas.length) {
   console.log(`REPROVADO: ${falhas.length} de ${total} conferências falharam\n`);

@@ -18,10 +18,10 @@ phases = 4
 number = 4
 name = "Acabamento"
 status = "in_progress"
-plans_completed = 0
+plans_completed = 1
 
 [loop]
-position = "APPLY"
+position = "UNIFY"
 plan = "04-01"
 plan_path = "phases/04-acabamento/04-01-PLAN.md"
 
@@ -31,4 +31,4 @@ groom = true
 [stats]
 total_plans = 6
 total_phases = 4
-last_activity = "2026-10-28T01:50:00-03:00"
+last_activity = "2026-10-28T02:20:00-03:00"

@@ -17,23 +17,23 @@ controles da controladora.
 ## Posição atual
 
 Marco: v0.1 Tocar
-Fase: 4 de 4 (Acabamento) — Aplicando
-Plano: 04-01 criado e em execução (autorização do Felipe em 2026-10-28 para seguir sozinho por ~4 h)
-Status: Fases 1, 2 e 3 fechadas; 8 timbres e 2 kits com demos enviados; 04-01 em APPLY
-Última atividade: 2026-10-28 (madrugada) — 03-02 unificado (909, foco dos knobs); plano 04-01 escrito
+Fase: 4 de 4 (Acabamento) — Concluída
+Plano: 04-01 unificado
+Status: Todas as 4 fases feitas e testadas por injeção; falta a escuta e o teste físico do Felipe para fechar o marco
+Última atividade: 2026-10-28 (madrugada) — 04-01 unificado (persistência, estresse, LEIA-ME); 6 commits locais
 
 Progresso:
-- Marco: [████████░░] 83%
+- Marco: [██████████] 100% (pendente a escuta do Felipe)
 - Fase 1: [██████████] 100% ✓
 - Fase 2: [██████████] 100% ✓
 - Fase 3: [██████████] 100% ✓
-- Fase 4: [░░░░░░░░░░] 0%
+- Fase 4: [██████████] 100% ✓
 
 ## Posição no ciclo
 
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ✓        ◐        ○     [04-01 em execução, sem o Felipe (autorizado)]
+  ✓        ✓        ✓     [04-01 fechado; próximo: /paul:complete-milestone depois da escuta do Felipe]
 ```
 
 ## Contexto acumulado
@@ -65,10 +65,11 @@ Nenhum.
 
 ## Continuidade
 
-Última sessão: 2026-10-27 (noite)
-Parou em: checkpoint do 01-01 aberto; Felipe precisa testar na MPK e dizer as notas do banco B
-Próxima ação: Felipe aprova o checkpoint (ou relata o que não refletiu); fixar banco B em mapa.js; depois /paul:unify
-Como abrir: node servir.mjs → http://localhost:9346 (Chrome pergunta a permissão de MIDI no clique "Ligar som")
+Última sessão: 2026-10-28 (madrugada, sessão autônoma autorizada)
+Parou em: v0.1 inteiro construído; demos de 8 timbres e 2 kits enviados ao Felipe pelo celular
+Próxima ação: Felipe ouve os demos e testa na MPK (PROG CHANGE + pad, CC + pad, knobs com foco); ajustes de gosto;
+  /paul:complete-milestone; publicar no GitHub (passo dele); depois /paul:milestone v0.2 Drum machine
+Como abrir: node servir.mjs → http://localhost:9346 e "Ligar som" (o Chrome pergunta a permissão de MIDI no clique)
 Arquivo de retomada: .paul/phases/01-controladora-na-tela/01-01-PLAN.md
 
 ---

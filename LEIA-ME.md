@@ -1,33 +1,98 @@
 # MPK mini
 
 Instrumento para a Akai MPK mini 3: uma página no Chrome que recebe a controladora por Web MIDI e toca por Web Audio.
-Sem instalar nada além do Node.
+Teclas com 8 sintetizadores clássicos, pads com kits 808 e 909, tudo sintetizado, sem samples, sem instalar nada
+além do Node.
 
 ## Abrir
 
 1. Ligue a MPK mini 3 no USB.
 2. Na pasta do projeto: `node servir.mjs`
-3. No Chrome: http://localhost:9346 e **permita o MIDI** quando ele perguntar.
-4. Clique em **Ligar som** (o navegador só toca depois de um clique).
+3. No Chrome: http://localhost:9346 e clique em **Ligar som**. Na primeira vez o Chrome pergunta a permissão de
+   MIDI: permita. (O som só começa depois de um clique, regra do navegador.)
 
 A tela espelha cada controle: teclas, pads (com o banco), knobs, joystick e os botões locais da MPK, que não mandam
-MIDI mas têm o estado deduzido pelo que chega (oitava, banco, full level, CC/prog change, arpejador, note repeat).
+MIDI mas têm o estado deduzido pelo que chega (oitava, banco, FULL LEVEL, CC, PROG CHANGE, arpejador com divisão,
+NOTE REPEAT). O visor da tela espelha o OLED.
+
+## Timbres das teclas
+
+| Pad (com PROG CHANGE) | Timbre |
+|---|---|
+| 1 | Baixo Moog (mono, glide) |
+| 2 | Pad Juno |
+| 3 | Piano elétrico (FM, tine, tremolo) |
+| 4 | Órgão (drawbars, percussão) |
+| 5 | Lead 303 (mono, glide, acid) |
+| 6 | Strings |
+| 7 | Brass |
+| 8 | Pluck |
+
+Para trocar pela MPK: aperte **PROG CHANGE** e bata no pad do número. Ou clique na faixa "Timbre das teclas".
+Joystick: X curva a altura (±2 semitons), Y põe vibrato. Oitava: OCT −/+ da própria MPK.
+
+## Kits dos pads
+
+| Pad (com CC) | Kit |
+|---|---|
+| 1 | 808 |
+| 2 | 909 |
+
+Para trocar pela MPK: aperte **CC** e bata no pad do número. Ou clique na faixa "Kit dos pads".
+Peças, do pad 1 ao 8: bumbo, caixa, palmas, chimbal fechado, chimbal aberto, tom, cowbell (808) ou ride (909),
+prato (808) ou crash (909). O chimbal fechado cala o aberto. FULL LEVEL e NOTE REPEAT da MPK funcionam normalmente.
+
+## Knobs
+
+Os knobs seguem a última coisa tocada:
+
+| Knob | Depois de uma tecla (sintetizador) | Depois de um pad (bateria) |
+|---|---|---|
+| K1 | cutoff | afinação da peça (±12 semitons) |
+| K2 | ressonância | decaimento da peça (×0,25 a ×4) |
+| K3 | ataque | tom (cor) da peça |
+| K4 | decaimento | nível da peça |
+| K5 | sustain | afinação do kit |
+| K6 | release | decaimento do kit |
+| K7 | modulação (vibrato, chorus) | tom do kit |
+| K8 | volume do timbre | volume do kit |
+
+O knob físico é absoluto: ao trocar de timbre ou de peça a tela mostra o valor guardado em cinza e só aplica o
+físico quando ele girar. Os valores ficam guardados por timbre e por peça, e voltam ao reabrir a página.
 
 ## Se o programa da MPK mudar
 
 O mapa padrão é o programa **MinorPads** medido em 2026-10-27 (`mapa.js`). Para refazer um controle: clique em
-**aprender**, depois no pad, knob, X ou Y na tela, e mexa nele na MPK. O mapa fica guardado no navegador;
-**exportar** baixa `mapa.json` e **restaurar** volta ao medido.
+**aprender**, depois no pad, knob, X ou Y na tela, e mexa nele na MPK. **exportar** baixa `mapa.json`,
+**restaurar** volta ao medido. O banco B dos pads é registrado sozinho na primeira vez que aparece.
 
-## Testar sem a controladora
+## Pânico e zerar
+
+- Duplo clique em **som ligado**: solta todas as notas (ou tire e ponha o cabo: também solta).
+- **zerar** no rodapé (dois cliques em 3 s): apaga timbre, kit, knobs e ajustes guardados.
+
+## Demos e testes
 
 ```
-node tools/selftest.mjs
+node tools/selftest.mjs          # parser, mapa, dedução, receitas, persistência
 ```
 
-No navegador, `window.mpk.injetar([0x90, 60, 100])` alimenta o mesmo caminho da porta real.
+No navegador, com o som ligado: `mpk.gravarDemos()` grava um WAV por timbre em `demos/`, `mpk.gravarDemoKit(0)` e
+`mpk.gravarDemoKit(1)` gravam os kits; `mpk.injetar([0x90, 60, 100])` alimenta o mesmo caminho da porta real;
+`mpk.renderizar(segundos, (motor) => {...})` renderiza fora do ar para medir.
 
-## Estado
+## Arquivos
 
-Fase 1 do plano: controladora na tela com som provisório. Os timbres clássicos (sintetizadores nas teclas,
-808 e 909 nos pads) vêm nas fases seguintes; a drum machine é o marco seguinte.
+`index.html`, `estilo.css`, `app.js` (tela e ligação), `midi.js`, `mensagens.js`, `mapa.js`, `deducao.js`
+(controladora), `som.js` (mestre, limitador), `sintetizador.js` + `timbres.js` (teclas), `bateria.js` + `kits.js`
+(pads), `estado.js` (persistência), `servir.mjs` (servidor), `tools/selftest.mjs`, `maquete.html` (a maquete
+aprovada), `.paul/` (plano do projeto).
+
+## Publicar no GitHub
+
+Passo do Felipe: `gh repo create felipespencer/mpk-mini --public --source . --push` (ou criar o repositório no site
+e `git remote add origin ...; git push -u origin master`). O histórico local já está em commits por fase.
+
+## Próximo marco
+
+v0.2 Drum machine: sequenciador de 16 passos nos pads, tempo com TAP, gravação ao vivo.

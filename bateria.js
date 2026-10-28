@@ -105,7 +105,7 @@ export function criarBateria(ctx, destino, kits = KITS) {
         break;
       }
       case 'chimbal': case 'prato': case 'ride': case 'crash': {
-        dur = dec(p.decaimento) * 3 + 0.1;
+        dur = dec(p.decaimento) * 2 + 0.1;
         const metal = ctx.createGain(); metal.gain.value = 1 / 6; nos.push(metal);
         for (const f of metalDe) { const o = osc('square', f * afin * (p.tipo === 'chimbal' ? 1 : 0.8), quando, dur); o.connect(metal); fontes.push(o); }
         const fb = filtro('bandpass', (p.bp || 10000) * (0.6 + 0.8 * aj.tom), p.tipo === 'chimbal' ? 1 : 0.5);
@@ -127,7 +127,7 @@ export function criarBateria(ctx, destino, kits = KITS) {
         break;
       }
       case 'cowbell': {
-        dur = dec(p.decaimento) * 3 + 0.1;
+        dur = dec(p.decaimento) * 2 + 0.1;
         const mix = ctx.createGain(); mix.gain.value = 0.5; nos.push(mix);
         for (const f of p.freqs) { const o = osc('square', f * afin, quando, dur); o.connect(mix); fontes.push(o); }
         const fb = filtro('bandpass', p.bp * afin * (0.7 + 0.6 * aj.tom), p.q);
@@ -151,6 +151,7 @@ export function criarBateria(ctx, destino, kits = KITS) {
   return {
     bater, ajustar, ajustarKit,
     get ajustesKit() { return ajustesKit[kitAtual]; },
+    get todosAjustes() { return ajustes; }, get todosAjustesKit() { return ajustesKit; },
     definirKit(i) { if (i < 0 || i >= kits.length || i === kitAtual) return false; kitAtual = i; return true; },
     get kit() { return kitAtual; }, get kits() { return kits; }, get pecas() { return kits[kitAtual].pecas; },
     get ajustes() { return ajustes[kitAtual]; }, get ativas() { return ativas; },

@@ -6,6 +6,7 @@ import { criarSom, criarMotor } from './som.js';
 import { descrever, nomeDaNota } from './mensagens.js';
 import { TIMBRES, PARAMETROS, ROTULOS } from './timbres.js';
 import { KITS } from './kits.js';
+import { guardar, carregar, apagar } from './estado.js';
 
 const $ = (id) => document.getElementById(id);
 const ROTULOS_ARP = ['1/4', '1/4T', '1/8', '1/8T', '1/16', '1/16T', '1/32', '1/32T', 'UP', 'DOWN', 'EXCL', 'INCL',
@@ -16,15 +17,39 @@ const ORDEM_PADS = [4, 5, 6, 7, 0, 1, 2, 3];      // PAD 5–8 em cima, PAD 1–
 const FLASH_PAD = 90;                              // ms mínimos com o pad aceso na tela
 
 const mapa = criarMapa(PADRAO, window.localStorage);
+const salvo = carregar(window.localStorage, TIMBRES.length, KITS.length);
 const deducao = criarDeducao({ programa: mapa.programa(), canalPads: mapa.mapa.pads.canal });
 const som = criarSom();
 
 const estado = {
   teclas: new Map(), pads: new Map(), padsFlash: new Map(), knobs: Array(8).fill(null),
   jx: 0, jy: 0, base: mapa.base, ultimo: '—', conectada: false, nome: null, erro: null, aviso: '',
-  timbre: 0, kit: 0,
-  foco: 'sintetizador', ultimaPeca: 0,
+  timbre: salvo?.timbre ?? 0, kit: salvo?.kit ?? 0,
+  foco: 'sintetizador', ultimaPeca: 0, salvoAplicado: false,
 };
+
+/* ---------- persistência ---------- */
+function retrato() {
+  const s = som.sintetizador, b = som.bateria;
+  return {
+    timbre: estado.timbre, kit: estado.kit,
+    parametros: s ? s.parametros : (salvo?.parametros ?? []),
+    ajustes: b ? b.todosAjustes : (salvo?.ajustes ?? []),
+    ajustesKit: b ? b.todosAjustesKit : (salvo?.ajustesKit ?? []),
+  };
+}
+let salvarTimer = null;
+function agendarSalvar() {
+  clearTimeout(salvarTimer);
+  salvarTimer = setTimeout(() => guardar(window.localStorage, retrato()), 500);
+}
+function aplicarSalvo() {
+  if (estado.salvoAplicado || !salvo || !som.sintetizador) return;
+  estado.salvoAplicado = true;
+  salvo.parametros.forEach((p, i) => { for (const [k, v] of Object.entries(p)) som.sintetizador.definirParametro(k, v, i); });
+  salvo.ajustes.forEach((lista, k) => lista.forEach((aj, i) => som.bateria.ajustar(i, aj, k)));
+  salvo.ajustesKit.forEach((ak, k) => som.bateria.ajustarKit(ak, k));
+}
 const ROTULOS_BATERIA = ['AFINAÇÃO', 'DECAIM', 'TOM', 'NÍVEL', 'KIT AFIN', 'KIT DEC', 'KIT TOM', 'KIT VOL'];
 // knob 0..127 ↔ ajuste da bateria
 const AJUSTE = {
@@ -113,6 +138,7 @@ function escolherKit(i) {
   estado.kit = i;
   som.definirKit(i);
   estado.aviso = `kit ${i + 1}: ${KITS[i].nome}`;
+  agendarSalvar();
 }
 
 function escolherTimbre(i) {
@@ -121,6 +147,7 @@ function escolherTimbre(i) {
   som.definirTimbre(i);
   estado.knobs.fill(null);          // o knob físico é absoluto: mostra o guardado até ele girar
   estado.aviso = `timbre ${i + 1}: ${TIMBRES[i].nome}`;
+  agendarSalvar();
 }
 
 const teclaEls = new Map();   // nota → elemento
@@ -165,6 +192,7 @@ function tratar(ev) {
         if (ev.indice < 4) som.bateria.ajustar(estado.ultimaPeca, { [chave]: valor });
         else som.bateria.ajustarKit({ [chave]: valor });
       } else som.knob(ev.indice, ev.valor);
+      agendarSalvar();
       break;
     case 'joystick':
       if (ev.eixo === 'x') { estado.jx = ev.valor; som.bend(ev.valor); }
@@ -246,6 +274,7 @@ $('bt-som').addEventListener('click', () => {
   som.ligar();
   som.definirTimbre(estado.timbre);
   som.definirKit(estado.kit);
+  aplicarSalvo();
   // sem controladora: pede o MIDI de novo dentro do clique, que é quando o Chrome mostra a pergunta de permissão
   if (!estado.conectada) midi.iniciar();
   $('bt-som').textContent = 'som ligado'; $('bt-som').classList.add('ligado');
@@ -262,6 +291,13 @@ $('bt-restaurar').addEventListener('click', (e) => {
   e.preventDefault();
   mapa.restaurar(); estado.base = mapa.base; construirTeclado(estado.base);
   estado.aviso = 'mapa restaurado ao medido'; marcar();
+});
+let zerarArmado = 0;
+$('bt-zerar').addEventListener('click', (e) => {
+  e.preventDefault();
+  if (performance.now() - zerarArmado < 3000) { apagar(window.localStorage); location.reload(); return; }
+  zerarArmado = performance.now();
+  estado.aviso = 'clique de novo em 3 s para zerar timbre, kit, knobs e ajustes'; marcar();
 });
 
 /* ---------- pintura ---------- */
@@ -442,4 +478,4 @@ async function renderizar(segundos, programa) {
 
 /* ---------- arranque ---------- */
 midi.iniciar();
-window.mpk = { injetar: midi.injetar, mapa, deducao, som, estado, nivel: () => som.nivel(), centroide: () => som.centroide(), escolherTimbre, escolherKit, gravarDemo, gravarDemos, gravarDemoKit, renderizar, soltarTudo, TIMBRES, KITS };
+window.mpk = { injetar: midi.injetar, mapa, deducao, som, estado, salvo, retrato, nivel: () => som.nivel(), centroide: () => som.centroide(), escolherTimbre, escolherKit, gravarDemo, gravarDemos, gravarDemoKit, renderizar, soltarTudo, TIMBRES, KITS };
