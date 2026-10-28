@@ -2,8 +2,9 @@
 import { criarMidi } from './midi.js';
 import { criarMapa, PADRAO } from './mapa.js';
 import { criarDeducao } from './deducao.js';
-import { criarSom } from './som.js';
+import { criarSom, criarMotor } from './som.js';
 import { descrever, nomeDaNota } from './mensagens.js';
+import { TIMBRES, PARAMETROS, ROTULOS } from './timbres.js';
 
 const $ = (id) => document.getElementById(id);
 const ROTULOS_ARP = ['1/4', '1/4T', '1/8', '1/8T', '1/16', '1/16T', '1/32', '1/32T', 'UP', 'DOWN', 'EXCL', 'INCL',
@@ -20,6 +21,7 @@ const som = criarSom();
 const estado = {
   teclas: new Map(), pads: new Map(), padsFlash: new Map(), knobs: Array(8).fill(null),
   jx: 0, jy: 0, base: mapa.base, ultimo: '—', conectada: false, nome: null, erro: null, aviso: '',
+  timbre: 0,
 };
 let sujo = true;
 const marcar = () => { sujo = true; };
@@ -35,6 +37,7 @@ const knobEls = [];
       <path class="arco" d="" stroke="#ff7a1a" stroke-width="5" fill="none" stroke-linecap="round"/>
       <circle cx="32" cy="32" r="15" fill="#26262c" stroke="#2c2c33"/></svg>
       <div class="valor">—</div><div class="nome">K${i + 1} · CC ${mapa.mapa.knobs.cc[i]}</div>
+      <span class="param">${ROTULOS[PARAMETROS[i]]}</span>
       <span class="arp ${ROTULOS_KNOB[i] ? '' : 'vazio'}">${ROTULOS_KNOB[i] || '·'}</span>`;
     el.querySelector('.fundo').setAttribute('d', arco(135, 405));
     raiz.appendChild(el);
@@ -62,6 +65,26 @@ const padEls = [];
 })();
 
 $('rotulos').innerHTML = ROTULOS_ARP.map((r) => `<span>${r.replace(' ', '<br>')}</span>`).join('');
+
+const timbreEls = [];
+(function construirTimbres() {
+  const raiz = $('timbres');
+  for (let i = 0; i < 8; i++) {
+    const t = TIMBRES[i], el = document.createElement('div');
+    el.className = 'timbre' + (t ? '' : ' vazio'); el.dataset.timbre = i;
+    el.innerHTML = `<span class="n">${i + 1}</span><span class="nome">${t ? t.nome : 'em breve'}</span>`;
+    if (t) el.addEventListener('click', () => { escolherTimbre(i); marcar(); });
+    raiz.appendChild(el); timbreEls.push(el);
+  }
+})();
+
+function escolherTimbre(i) {
+  if (!TIMBRES[i] || i === estado.timbre) return;
+  estado.timbre = i;
+  som.definirTimbre(i);
+  estado.knobs.fill(null);          // o knob físico é absoluto: mostra o guardado até ele girar
+  estado.aviso = `timbre ${i + 1}: ${TIMBRES[i].nome}`;
+}
 
 const teclaEls = new Map();   // nota → elemento
 function construirTeclado(base) {
@@ -104,6 +127,9 @@ function tratar(ev) {
     case 'joystick':
       if (ev.eixo === 'x') { estado.jx = ev.valor; som.bend(ev.valor); }
       else { estado.jy = ev.valor; som.mod(ev.valor); }
+      break;
+    case 'program':
+      if (TIMBRES[ev.valor]) escolherTimbre(ev.valor);
       break;
     case 'aprendido':
       estado.aviso = `aprendido: ${ev.alvo} ${ev.alvo === 'pad' ? ev.indice + 1 + ' (banco ' + ev.banco + ')' : ev.alvo === 'knob' ? ev.indice + 1 : ev.indice} ← ${descrever(ev.mensagem)}`;
@@ -160,6 +186,7 @@ $('jy').dataset.controle = 'joystick'; $('jy').dataset.indice = 'y';
 /* ---------- botões ---------- */
 $('bt-som').addEventListener('click', () => {
   som.ligar();
+  som.definirTimbre(estado.timbre);
   // sem controladora: pede o MIDI de novo dentro do clique, que é quando o Chrome mostra a pergunta de permissão
   if (!estado.conectada) midi.iniciar();
   $('bt-som').textContent = 'som ligado'; $('bt-som').classList.add('ligado');
@@ -215,12 +242,17 @@ function pintar() {
     const span = el.querySelector('.nota'); if (span.textContent !== s) span.textContent = s;
   }
 
-  // knobs
+  // knobs: valor girado, ou o guardado do timbre (em cinza)
+  const guardados = som.sintetizador ? som.sintetizador.parametros[estado.timbre] : null;
   for (let i = 0; i < 8; i++) {
-    const v = estado.knobs[i], el = knobEls[i];
+    const el = knobEls[i];
+    let v = estado.knobs[i], guardado = false;
+    if (v == null && guardados) { v = Math.round(guardados[PARAMETROS[i]] * 127); guardado = true; }
     el.querySelector('.arco').setAttribute('d', v ? arco(135, 135 + (270 * v) / 127) : '');
+    el.querySelector('.arco').setAttribute('stroke', guardado ? '#7c5a3a' : '#ff7a1a');
     const sv = el.querySelector('.valor'), s = v == null ? '—' : String(v);
     if (sv.textContent !== s) sv.textContent = s;
+    sv.classList.toggle('guardado', guardado);
     const nome = el.querySelector('.nome'), sn = `K${i + 1} · CC ${mapa.mapa.knobs.cc[i]}`;
     if (nome.textContent !== sn) nome.textContent = sn;
   }
@@ -242,10 +274,14 @@ function pintar() {
   sub('bt-prog', d.programa, false);
 
   // visor
+  const nomeTimbre = TIMBRES[estado.timbre]?.nome ?? '—';
   const visor = estado.conectada || estado.ultimo !== '—'
-    ? `PGM: ${d.programa}<br>BPM: ${d.bpm}<br><span class="fraco">oct ${d.oitava} · banco ${banco} · timbre: provisório</span>`
+    ? `PGM: ${d.programa}<br>BPM: ${d.bpm}<br><span class="fraco">oct ${d.oitava} · banco ${banco} · timbre: ${nomeTimbre}</span>`
     : 'PGM: —<br>BPM: —<br><span class="fraco">esperando a MPK</span>';
   if ($('visor').innerHTML !== visor) $('visor').innerHTML = visor;
+
+  // faixa de timbres
+  for (let i = 0; i < 8; i++) timbreEls[i].classList.toggle('ativo', i === estado.timbre);
 
   // rodapé
   texto('ultimo', estado.ultimo + (estado.aviso ? `   ·   ${estado.aviso}` : ''));
@@ -254,6 +290,43 @@ function pintar() {
 }
 requestAnimationFrame(pintar);
 
+/* ---------- demos: renderiza cada timbre fora do ar e manda para o servidor ---------- */
+const FRASES = {
+  // [nota, início s, duração s, velocidade]
+  'Baixo Moog': [[36, 0, .22, 110], [36, .25, .22, 90], [43, .5, .22, 100], [41, .75, .45, 95], [36, 1.25, .22, 110], [36, 1.5, .22, 90], [39, 1.75, .22, 100], [38, 2, .7, 105], [36, 2.9, 1.2, 115]],
+  'Pad Juno': [[60, 0, 3.2, 80], [64, 0, 3.2, 75], [67, 0, 3.2, 78], [71, 0.02, 3.2, 70]],
+  'Piano elétrico': [[60, 0, 1.4, 100], [64, .3, 1.1, 85], [67, .6, .8, 90], [72, .9, 1.6, 110], [55, 2, 2.5, 95], [62, 2, 2.5, 80], [65, 2, 2.5, 85], [69, 2.02, 2.5, 90]],
+  'Órgão': [[55, 0, 1.9, 100], [60, 0, 1.9, 100], [64, 0, 1.9, 100], [57, 2, 2.2, 100], [60, 2, 2.2, 100], [65, 2, 2.2, 100], [48, 2, 2.2, 100]],
+};
+const FRASE_PADRAO = [[60, 0, .5, 100], [64, .5, .5, 90], [67, 1, .5, 100], [72, 1.5, 1.5, 110], [60, 3, 1.5, 90], [64, 3, 1.5, 90], [67, 3, 1.5, 90]];
+
+function paraWav(buffer) {
+  const canal = buffer.getChannelData(0), n = canal.length, taxa = buffer.sampleRate;
+  const bytes = new ArrayBuffer(44 + n * 2), v = new DataView(bytes);
+  const texto = (p, s) => { for (let i = 0; i < s.length; i++) v.setUint8(p + i, s.charCodeAt(i)); };
+  texto(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); texto(8, 'WAVE'); texto(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, taxa, true);
+  v.setUint32(28, taxa * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); texto(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) { const s = Math.max(-1, Math.min(1, canal[i])); v.setInt16(44 + i * 2, s < 0 ? s * 32768 : s * 32767, true); }
+  return new Blob([bytes], { type: 'audio/wav' });
+}
+
+async function gravarDemo(i, segundos = 5) {
+  const t = TIMBRES[i]; if (!t) throw new Error('timbre ' + i);
+  const taxa = 44100, off = new OfflineAudioContext(1, taxa * segundos, taxa);
+  const motor = criarMotor(off);
+  motor.sintetizador.definirTimbre(i);
+  const frase = FRASES[t.nome] || FRASE_PADRAO;
+  for (const [nota, inicio, dur, vel] of frase) { motor.sintetizador.tocar(nota, vel, inicio); motor.sintetizador.soltar(nota, inicio + dur); }
+  const buffer = await off.startRendering();
+  const wav = paraWav(buffer);
+  const nome = `${i + 1}-${t.nome.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-')}.wav`;
+  const r = await fetch(`/gravar?nome=${encodeURIComponent(nome)}`, { method: 'POST', body: wav });
+  let pico = 0; for (const x of buffer.getChannelData(0)) { const a = Math.abs(x); if (a > pico) pico = a; }
+  return { nome, bytes: wav.size, pico: +pico.toFixed(3), resposta: r.status };
+}
+async function gravarDemos() { const r = []; for (let i = 0; i < TIMBRES.length; i++) r.push(await gravarDemo(i)); return r; }
+
 /* ---------- arranque ---------- */
 midi.iniciar();
-window.mpk = { injetar: midi.injetar, mapa, deducao, som, estado, nivel: () => som.nivel() };
+window.mpk = { injetar: midi.injetar, mapa, deducao, som, estado, nivel: () => som.nivel(), centroide: () => som.centroide(), escolherTimbre, gravarDemo, gravarDemos, TIMBRES };

@@ -15,20 +15,20 @@ status = "in_progress"
 phases = 4
 
 [phase]
-number = 1
-name = "Controladora na tela"
+number = 2
+name = "Timbres clássicos nas teclas"
 status = "in_progress"
 plans_completed = 1
 
 [loop]
-position = "UNIFY"
-plan = "01-01"
-plan_path = "phases/01-controladora-na-tela/01-01-PLAN.md"
+position = "APPLY"
+plan = "02-02"
+plan_path = "phases/02-timbres-nas-teclas/02-02-PLAN.md"
 
 [satellite]
 groom = true
 
 [stats]
-total_plans = 1
+total_plans = 3
 total_phases = 4
-last_activity = "2026-10-28T00:10:00-03:00"
+last_activity = "2026-10-28T00:25:00-03:00"

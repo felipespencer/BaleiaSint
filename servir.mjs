@@ -1,6 +1,6 @@
 // Servidor estático mínimo: node servir.mjs → http://localhost:9346
 import http from 'node:http';
-import { readFile, stat } from 'node:fs/promises';
+import { readFile, stat, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -12,9 +12,24 @@ const tipos = {
   '.png': 'image/png', '.jpg': 'image/jpeg', '.md': 'text/markdown; charset=utf-8', '.ico': 'image/x-icon',
 };
 
+async function gravar(req, res, url) {
+  const nome = url.searchParams.get('nome') || '';
+  if (!/^[a-z0-9][a-z0-9-_.]*\.wav$/.test(nome)) { res.writeHead(400); return res.end('nome inválido'); }
+  const partes = [];
+  for await (const pedaco of req) partes.push(pedaco);
+  const corpo = Buffer.concat(partes);
+  const pasta = path.join(raiz, 'demos');
+  await mkdir(pasta, { recursive: true });
+  await writeFile(path.join(pasta, nome), corpo);
+  res.writeHead(200, { 'content-type': 'application/json' });
+  res.end(JSON.stringify({ arquivo: 'demos/' + nome, bytes: corpo.length }));
+}
+
 http.createServer(async (req, res) => {
   try {
-    let caminho = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    const url = new URL(req.url, 'http://x');
+    if (req.method === 'POST' && url.pathname === '/gravar') return await gravar(req, res, url);
+    let caminho = decodeURIComponent(url.pathname);
     if (caminho.endsWith('/')) caminho += 'index.html';
     const arquivo = path.normalize(path.join(raiz, caminho));
     if (!arquivo.startsWith(raiz)) { res.writeHead(403); return res.end('fora da pasta'); }

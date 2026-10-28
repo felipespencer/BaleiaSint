@@ -1,0 +1,118 @@
+// Receitas dos timbres clássicos. Puro: roda em Node (validação) e no navegador (síntese).
+// Cada receita é declarativa; quem toca é sintetizador.js.
+
+export const PARAMETROS = ['corte', 'ressonancia', 'ataque', 'decaimento', 'sustain', 'release', 'modulacao', 'volume'];
+export const ROTULOS = { corte: 'CUTOFF', ressonancia: 'RESSON', ataque: 'ATAQUE', decaimento: 'DECAIM', sustain: 'SUSTAIN', release: 'RELEASE', modulacao: 'MOD', volume: 'VOLUME' };
+
+// 0..1 ↔ valor real
+const log = (min, max) => ({ real: (x) => min * (max / min) ** x, norm: (v) => Math.log(v / min) / Math.log(max / min) });
+const lin = (min, max) => ({ real: (x) => min + (max - min) * x, norm: (v) => (v - min) / (max - min) });
+export const ESCALAS = {
+  corte: log(100, 12000), ressonancia: lin(0.5, 18), ataque: log(0.001, 2), decaimento: log(0.01, 3),
+  sustain: lin(0, 1), release: log(0.01, 4), modulacao: lin(0, 1), volume: lin(0, 1),
+};
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
+export const paraReal = (chave, x) => ESCALAS[chave].real(clamp01(x));
+export const deReal = (chave, v) => clamp01(ESCALAS[chave].norm(v));
+
+export const TIMBRES = [
+  {
+    nome: 'Baixo Moog', descricao: 'dois dentes de serra detonados e sub quadrada, filtro de 4 polos ressonante',
+    osciladores: [
+      { tipo: 'sawtooth', oitava: 0, detune: -6, nivel: 0.45 },
+      { tipo: 'sawtooth', oitava: 0, detune: 6, nivel: 0.45 },
+      { tipo: 'square', oitava: -1, detune: 0, nivel: 0.35 },
+    ],
+    filtro: { tipo: 'lowpass', corte: 300, ressonancia: 8, polos: 4, envQuantidade: 2500, acompanhaTeclado: 0.3 },
+    envFiltro: { a: 0.005, d: 0.3, s: 0.15, r: 0.2 },
+    envAmp: { a: 0.004, d: 0.25, s: 0.8, r: 0.15 },
+    lfo: { freq: 5, vibrato: 0 },
+    chorus: 0, saturacao: 0.25,
+    velocidade: { amp: 0.8, filtro: 0.6 },
+    mono: true, glide: 0.05,
+    ganho: 0.7,
+  },
+  {
+    nome: 'Pad Juno', descricao: 'dente de serra com sub, chorus largo, ataque e release longos',
+    osciladores: [
+      { tipo: 'sawtooth', oitava: 0, detune: -4, nivel: 0.5 },
+      { tipo: 'sawtooth', oitava: 0, detune: 4, nivel: 0.5 },
+      { tipo: 'square', oitava: -1, detune: 0, nivel: 0.25 },
+    ],
+    filtro: { tipo: 'lowpass', corte: 1200, ressonancia: 1, polos: 2, envQuantidade: 800, acompanhaTeclado: 0.5 },
+    envFiltro: { a: 0.6, d: 1.0, s: 0.6, r: 1.5 },
+    envAmp: { a: 0.5, d: 1.0, s: 0.8, r: 1.5 },
+    lfo: { freq: 5.5, vibrato: 3 },
+    chorus: 0.7, saturacao: 0,
+    velocidade: { amp: 0.5, filtro: 0.4 },
+    ganho: 0.45,
+  },
+  {
+    nome: 'Piano elétrico', descricao: 'FM de dois operadores com tine, tremolo lento',
+    fm: {
+      portadoras: [{ razao: 1, detune: 0, nivel: 1 }, { razao: 1, detune: 5, nivel: 0.3 }],
+      moduladores: [
+        { razao: 1, indice: 2.5, decaimento: 0.5, sustain: 0.15 },
+        { razao: 14, indice: 0.35, decaimento: 0.08, sustain: 0 },
+      ],
+    },
+    filtro: { tipo: 'lowpass', corte: 6000, ressonancia: 0.7, polos: 2, envQuantidade: 0, acompanhaTeclado: 0 },
+    envFiltro: { a: 0.003, d: 0.5, s: 1, r: 0.4 },
+    envAmp: { a: 0.003, d: 1.5, s: 0.2, r: 0.4 },
+    lfo: { freq: 5, vibrato: 0 },
+    chorus: 0.15, saturacao: 0.1,
+    tremolo: { freq: 4.5, profundidade: 0.25 },
+    velocidade: { amp: 0.9, filtro: 0.8 },
+    ganho: 0.6,
+  },
+  {
+    nome: 'Órgão', descricao: 'drawbars aditivos com clique de percussão e tremolo',
+    aditivo: { harmonicos: [0, 1, 0.9, 0.7, 0.5, 0, 0.35, 0, 0.25] },
+    percussao: { harmonico: 3, nivel: 0.5, decaimento: 0.25 },
+    filtro: { tipo: 'lowpass', corte: 8000, ressonancia: 0.7, polos: 2, envQuantidade: 0, acompanhaTeclado: 0 },
+    envFiltro: { a: 0.004, d: 0.01, s: 1, r: 0.05 },
+    envAmp: { a: 0.004, d: 0.01, s: 1, r: 0.05 },
+    lfo: { freq: 6, vibrato: 0 },
+    chorus: 0.2, saturacao: 0.15,
+    tremolo: { freq: 6.2, profundidade: 0.3 },
+    velocidade: { amp: 0.2, filtro: 0 },
+    ganho: 0.5,
+  },
+];
+
+/** Parâmetros 0..1 iniciais de um timbre, derivados da receita (o que os knobs mostram antes de serem girados). */
+export function parametrosIniciais(t) {
+  return {
+    corte: deReal('corte', t.filtro.corte), ressonancia: deReal('ressonancia', t.filtro.ressonancia),
+    ataque: deReal('ataque', t.envAmp.a), decaimento: deReal('decaimento', t.envAmp.d),
+    sustain: t.envAmp.s, release: deReal('release', t.envAmp.r),
+    modulacao: 0.5, volume: t.ganho,
+  };
+}
+
+/** Lista de erros da receita (vazia se válida). */
+export function validar(t) {
+  const erros = [];
+  const num = (v, a, b, nome) => { if (typeof v !== 'number' || Number.isNaN(v) || v < a || v > b) erros.push(`${nome} fora de ${a}..${b}: ${v}`); };
+  if (!t || typeof t.nome !== 'string' || !t.nome) erros.push('sem nome');
+  const fontes = ['osciladores', 'aditivo', 'fm'].filter((k) => t[k]);
+  if (fontes.length === 0) erros.push(`${t?.nome}: sem fonte (osciladores, aditivo ou fm)`);
+  for (const o of t.osciladores || []) {
+    if (!['sine', 'triangle', 'sawtooth', 'square'].includes(o.tipo)) erros.push(`${t.nome}: tipo de oscilador ${o.tipo}`);
+    num(o.nivel, 0, 1, `${t.nome}: nivel`); num(o.detune ?? 0, -1200, 1200, `${t.nome}: detune`); num(o.oitava ?? 0, -3, 3, `${t.nome}: oitava`);
+  }
+  if (t.aditivo) { if (!Array.isArray(t.aditivo.harmonicos) || t.aditivo.harmonicos.length < 2) erros.push(`${t.nome}: aditivo.harmonicos`); }
+  if (t.fm) {
+    if (!t.fm.portadoras?.length || !t.fm.moduladores?.length) erros.push(`${t.nome}: fm precisa de portadoras e moduladores`);
+    for (const m of t.fm.moduladores || []) { num(m.razao, 0.01, 32, `${t.nome}: razao`); num(m.indice, 0, 20, `${t.nome}: indice`); num(m.decaimento, 0.001, 10, `${t.nome}: decaimento fm`); }
+  }
+  if (!t.filtro) erros.push(`${t.nome}: sem filtro`);
+  else { num(t.filtro.corte, 20, 20000, `${t.nome}: corte`); num(t.filtro.ressonancia, 0, 30, `${t.nome}: ressonancia`); if (![2, 4].includes(t.filtro.polos)) erros.push(`${t.nome}: polos`); }
+  for (const e of ['envFiltro', 'envAmp']) {
+    const env = t[e]; if (!env) { erros.push(`${t.nome}: sem ${e}`); continue; }
+    num(env.a, 0, 10, `${t.nome}: ${e}.a`); num(env.d, 0, 10, `${t.nome}: ${e}.d`); num(env.s, 0, 1, `${t.nome}: ${e}.s`); num(env.r, 0, 10, `${t.nome}: ${e}.r`);
+  }
+  num(t.chorus ?? 0, 0, 1, `${t.nome}: chorus`); num(t.saturacao ?? 0, 0, 1, `${t.nome}: saturacao`); num(t.ganho, 0, 1, `${t.nome}: ganho`);
+  if (t.tremolo) { num(t.tremolo.freq, 0.1, 20, `${t.nome}: tremolo.freq`); num(t.tremolo.profundidade, 0, 1, `${t.nome}: tremolo.profundidade`); }
+  return erros;
+}

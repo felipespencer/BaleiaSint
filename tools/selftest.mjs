@@ -102,6 +102,16 @@ for (let i = 0; i < 4; i++) alimentar([0x99, 45, 100], 8000 + i * 250);
 conferir('note repeat deduzido', ded.estado.noteRepeat, true);
 conferir('programa no estado', ded.estado.programa, 'MinorPads');
 
+/* ---- timbres.js ---- */
+const { TIMBRES, validar, parametrosIniciais, paraReal, deReal, PARAMETROS } = await import('../timbres.js');
+conferir('timbres com nomes únicos', new Set(TIMBRES.map((t) => t.nome)).size, TIMBRES.length);
+for (const t of TIMBRES) conferir(`receita válida: ${t.nome}`, validar(t), []);
+conferir('receita inválida é pega', validar({ nome: 'x', filtro: { corte: 5, ressonancia: 1, polos: 3 }, envAmp: { a: 0, d: 0, s: 2, r: 0 } }).length > 3, true);
+conferir('parâmetros iniciais têm as 8 chaves', Object.keys(parametrosIniciais(TIMBRES[0])).sort(), [...PARAMETROS].sort());
+conferir('escala do corte ida e volta', Math.round(paraReal('corte', deReal('corte', 1200))), 1200);
+conferir('escala do ataque ida e volta', +paraReal('ataque', deReal('ataque', 0.5)).toFixed(3), 0.5);
+conferir('Baixo Moog é mono', TIMBRES[0].mono, true);
+
 /* ---- resultado ---- */
 if (falhas.length) {
   console.log(`REPROVADO: ${falhas.length} de ${total} conferências falharam\n`);

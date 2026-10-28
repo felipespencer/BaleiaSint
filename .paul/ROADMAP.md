@@ -22,7 +22,7 @@ Fases: 1 de 4 concluídas
 | Fase | Nome | Planos | Status | Concluída |
 |------|------|--------|--------|-----------|
 | 1 | Controladora na tela | 1 | Concluída | 2026-10-28 |
-| 2 | Timbres clássicos nas teclas | 2 | Planejando | - |
+| 2 | Timbres clássicos nas teclas | 2 | Em andamento (1 de 2) | - |
 | 3 | Bateria nos pads | 2 | Não começou | - |
 | 4 | Acabamento | 1 | Não começou | - |
 
@@ -57,7 +57,7 @@ provar o caminho MIDI → tela → áudio.
 - Troca de timbre pela controladora (a definir no plano: pads do banco B com shift na tela, ou PROG SELECT)
 
 **Planos:**
-- [ ] 02-01: Motor de síntese e 4 timbres
+- [x] 02-01: Motor de síntese e 4 timbres (2026-10-28)
 - [ ] 02-02: Mais 4 timbres, knobs e troca pela controladora
 
 ### Fase 3: Bateria nos pads

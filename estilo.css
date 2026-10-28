@@ -75,6 +75,16 @@ main { padding: 20px; display: grid; gap: 18px; max-width: 1240px; margin: 0 aut
 .legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; border: 1px solid var(--aceso); vertical-align: -1px; margin: 0 4px 0 10px; }
 .legenda i.t { border-style: dashed; border-color: var(--fraco); }
 
+/* faixa de timbres */
+.faixa { background: var(--painel); border: 1px solid var(--borda); border-radius: 12px; padding: 12px 16px; }
+.timbres { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
+.timbre { background: var(--botao); border: 1px solid var(--borda); border-radius: 8px; padding: 8px 10px; display: flex; gap: 8px; align-items: baseline; cursor: pointer; font-size: 12px; }
+.timbre .n { color: var(--fraco); font-variant-numeric: tabular-nums; }
+.timbre.ativo { border-color: var(--aceso); box-shadow: inset 0 0 0 1px var(--aceso); }
+.timbre.vazio { color: var(--fraco); cursor: default; border-style: dashed; }
+.knob .param { display: block; font-size: 9px; color: var(--aceso2); letter-spacing: .06em; margin-top: 2px; }
+.knob .valor.guardado { color: var(--fraco); }
+
 /* modo aprender */
 body.aprendendo .pad, body.aprendendo .knob, body.aprendendo .leitura span { cursor: crosshair; outline: 1px dashed var(--aceso); outline-offset: 2px; }
 body.aprendendo .leitura span { padding: 0 4px; }
