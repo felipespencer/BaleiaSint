@@ -1,0 +1,259 @@
+// Liga MIDI → mapa → dedução → tela e som. A pintura acontece no requestAnimationFrame, nunca no callback MIDI.
+import { criarMidi } from './midi.js';
+import { criarMapa, PADRAO } from './mapa.js';
+import { criarDeducao } from './deducao.js';
+import { criarSom } from './som.js';
+import { descrever, nomeDaNota } from './mensagens.js';
+
+const $ = (id) => document.getElementById(id);
+const ROTULOS_ARP = ['1/4', '1/4T', '1/8', '1/8T', '1/16', '1/16T', '1/32', '1/32T', 'UP', 'DOWN', 'EXCL', 'INCL',
+  'ORDER', 'RAND', 'LATCH', 'ARP OCT 1', 'ARP OCT 2', 'ARP OCT 3', 'ARP OCT 4',
+  'SWING 50%', 'SWING 55%', 'SWING 57%', 'SWING 59%', 'SWING 61%', 'SWING 64%'];
+const ROTULOS_KNOB = ['DIVISION', 'SWING', 'MODE', 'OCT', 'LATCH', 'SYNC', '+/−', ''];
+const ORDEM_PADS = [4, 5, 6, 7, 0, 1, 2, 3];      // PAD 5–8 em cima, PAD 1–4 embaixo
+const FLASH_PAD = 90;                              // ms mínimos com o pad aceso na tela
+
+const mapa = criarMapa(PADRAO, window.localStorage);
+const deducao = criarDeducao({ programa: mapa.programa(), canalPads: mapa.mapa.pads.canal });
+const som = criarSom();
+
+const estado = {
+  teclas: new Map(), pads: new Map(), padsFlash: new Map(), knobs: Array(8).fill(null),
+  jx: 0, jy: 0, base: mapa.base, ultimo: '—', conectada: false, nome: null, erro: null, aviso: '',
+};
+let sujo = true;
+const marcar = () => { sujo = true; };
+
+/* ---------- construção da tela ---------- */
+const knobEls = [];
+(function construirKnobs() {
+  const raiz = $('knobs');
+  for (let i = 0; i < 8; i++) {
+    const el = document.createElement('div');
+    el.className = 'knob'; el.dataset.controle = 'knob'; el.dataset.indice = i;
+    el.innerHTML = `<svg viewBox="0 0 64 64"><path class="fundo" d="" stroke="#2c2c33" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path class="arco" d="" stroke="#ff7a1a" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <circle cx="32" cy="32" r="15" fill="#26262c" stroke="#2c2c33"/></svg>
+      <div class="valor">—</div><div class="nome">K${i + 1} · CC ${mapa.mapa.knobs.cc[i]}</div>
+      <span class="arp ${ROTULOS_KNOB[i] ? '' : 'vazio'}">${ROTULOS_KNOB[i] || '·'}</span>`;
+    el.querySelector('.fundo').setAttribute('d', arco(135, 405));
+    raiz.appendChild(el);
+    knobEls.push(el);
+  }
+})();
+
+function arco(a0, a1) {
+  const r = 25, cx = 32, cy = 32;
+  const p = (a) => [cx + r * Math.cos((a * Math.PI) / 180), cy + r * Math.sin((a * Math.PI) / 180)];
+  const [x0, y0] = p(a0), [x1, y1] = p(a1), grande = a1 - a0 > 180 ? 1 : 0;
+  return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${grande} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+}
+
+const padEls = [];
+(function construirPads() {
+  const raiz = $('pads');
+  for (const i of ORDEM_PADS) {
+    const el = document.createElement('div');
+    el.className = 'pad'; el.dataset.controle = 'pad'; el.dataset.indice = i;
+    el.innerHTML = `<span>PAD ${i + 1}</span><span class="nota">—</span>`;
+    raiz.appendChild(el);
+    padEls[i] = el;
+  }
+})();
+
+$('rotulos').innerHTML = ROTULOS_ARP.map((r) => `<span>${r.replace(' ', '<br>')}</span>`).join('');
+
+const teclaEls = new Map();   // nota → elemento
+function construirTeclado(base) {
+  const brancas = $('brancas'), pretas = $('pretas');
+  brancas.innerHTML = ''; pretas.innerHTML = ''; teclaEls.clear();
+  let idxBranca = 0;
+  for (let n = base; n <= base + 24; n++) {
+    const nome = nomeDaNota(n), el = document.createElement('div');
+    el.dataset.nota = n;
+    if (nome.includes('#')) {
+      el.className = 'preta'; el.style.left = `${(idxBranca / 15) * 100 - 2.1}%`;
+      pretas.appendChild(el);
+    } else {
+      el.className = 'branca'; el.innerHTML = `<span>${nome}</span>`;
+      brancas.appendChild(el); idxBranca++;
+    }
+    teclaEls.set(n, el);
+  }
+}
+construirTeclado(estado.base);
+
+/* ---------- eventos de controle ---------- */
+function tratar(ev) {
+  switch (ev.controle) {
+    case 'tecla':
+      if (ev.ligado) { estado.teclas.set(ev.nota, ev.velocidade); som.teclaOn(ev.nota, ev.velocidade); }
+      else { estado.teclas.delete(ev.nota); som.teclaOff(ev.nota); }
+      if (ev.base !== estado.base) { estado.base = ev.base; construirTeclado(estado.base); }
+      break;
+    case 'pad': {
+      const chave = ev.banco + ev.indice;
+      if (ev.ligado) { estado.pads.set(chave, ev.velocidade); estado.padsFlash.set(chave, performance.now()); som.pad(ev.indice, ev.velocidade); }
+      else estado.pads.delete(chave);
+      if (ev.novo) estado.aviso = `banco B: pad ${ev.indice + 1} = nota ${ev.nota} (registrado)`;
+      break;
+    }
+    case 'knob':
+      estado.knobs[ev.indice] = ev.valor; som.knob(ev.indice, ev.valor);
+      break;
+    case 'joystick':
+      if (ev.eixo === 'x') { estado.jx = ev.valor; som.bend(ev.valor); }
+      else { estado.jy = ev.valor; som.mod(ev.valor); }
+      break;
+    case 'aprendido':
+      estado.aviso = `aprendido: ${ev.alvo} ${ev.alvo === 'pad' ? ev.indice + 1 + ' (banco ' + ev.banco + ')' : ev.alvo === 'knob' ? ev.indice + 1 : ev.indice} ← ${descrever(ev.mensagem)}`;
+      sairDoAprender();
+      break;
+    default: break;
+  }
+}
+
+function aoMensagem(m, origem) {
+  estado.ultimo = descrever(m) + (origem === 'injetado' ? ' (injetado)' : '');
+  const ev = mapa.resolver(m);
+  if (ev) { tratar(ev); deducao.alimentar(ev); }
+  marcar();
+}
+
+const midi = criarMidi({
+  aoMensagem,
+  aoEstado: (s) => { Object.assign(estado, { conectada: s.conectada, nome: s.nome, erro: s.erro }); marcar(); },
+});
+
+mapa.aoMudar(() => { deducao.definirPrograma(mapa.programa()); marcar(); });
+setInterval(() => { if (deducao.tique(performance.now())) marcar(); }, 250);
+
+/* ---------- modo aprender ---------- */
+let alvoEl = null;
+function sairDoAprender() {
+  document.body.classList.remove('aprendendo');
+  $('bt-aprender').classList.remove('ativo');
+  if (alvoEl) alvoEl.classList.remove('alvo');
+  alvoEl = null;
+  mapa.cancelarAprender();
+}
+$('bt-aprender').addEventListener('click', () => {
+  if (document.body.classList.contains('aprendendo')) { sairDoAprender(); estado.aviso = ''; }
+  else { document.body.classList.add('aprendendo'); $('bt-aprender').classList.add('ativo'); estado.aviso = 'aprender: clique num pad, knob, X ou Y da tela'; }
+  marcar();
+});
+document.querySelector('.controladora').addEventListener('click', (e) => {
+  if (!document.body.classList.contains('aprendendo')) return;
+  const el = e.target.closest('[data-controle]');
+  if (!el) return;
+  if (alvoEl) alvoEl.classList.remove('alvo');
+  alvoEl = el; el.classList.add('alvo');
+  const controle = el.dataset.controle;
+  const indice = controle === 'joystick' ? el.dataset.indice : Number(el.dataset.indice);
+  mapa.aprender(controle, indice, deducao.estado.banco);
+  estado.aviso = `aprendendo ${controle} ${controle === 'pad' ? indice + 1 + ' (banco ' + deducao.estado.banco + ')' : controle === 'knob' ? indice + 1 : indice}: mexa nele na MPK`;
+  marcar();
+});
+$('jx').dataset.controle = 'joystick'; $('jx').dataset.indice = 'x';
+$('jy').dataset.controle = 'joystick'; $('jy').dataset.indice = 'y';
+
+/* ---------- botões ---------- */
+$('bt-som').addEventListener('click', () => {
+  som.ligar();
+  // sem controladora: pede o MIDI de novo dentro do clique, que é quando o Chrome mostra a pergunta de permissão
+  if (!estado.conectada) midi.iniciar();
+  $('bt-som').textContent = 'som ligado'; $('bt-som').classList.add('ligado');
+  marcar();
+});
+$('bt-exportar').addEventListener('click', (e) => {
+  e.preventDefault();
+  const blob = new Blob([mapa.exportar()], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mapa.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$('bt-restaurar').addEventListener('click', (e) => {
+  e.preventDefault();
+  mapa.restaurar(); estado.base = mapa.base; construirTeclado(estado.base);
+  estado.aviso = 'mapa restaurado ao medido'; marcar();
+});
+
+/* ---------- pintura ---------- */
+function texto(id, s) { const el = $(id); if (el.textContent !== s) el.textContent = s; }
+function sub(id, s, aceso, classe = 'aceso') {
+  const el = $(id); const span = el.querySelector('.sub');
+  if (span && span.textContent !== s) span.textContent = s;
+  el.classList.toggle(classe, !!aceso);
+}
+
+function pintar() {
+  requestAnimationFrame(pintar);
+  const agora = performance.now();
+  const flashVivo = [...estado.padsFlash.values()].some((t) => agora - t < FLASH_PAD + 20);
+  if (!sujo && !flashVivo && !som.ligado) return;
+  sujo = false;
+  const d = deducao.estado;
+
+  // status
+  const luz = $('luz');
+  luz.classList.toggle('on', estado.conectada); luz.classList.toggle('erro', !!estado.erro);
+  texto('status', estado.erro ? estado.erro : estado.conectada ? `${estado.nome} conectada` : estado.nome ? `${estado.nome} desconectada` : 'nenhuma controladora MIDI');
+  if (som.ligado) { const l = som.latencia(); texto('latencia', `latência ${l.base.toFixed(1)} ms · saída ${l.saida.toFixed(1)} ms · ${l.taxa} Hz`); }
+
+  // teclas
+  for (const [nota, el] of teclaEls) el.classList.toggle('acesa', estado.teclas.has(nota));
+  texto('texto-oitava', `oct ${d.oitava > 0 ? '+' : ''}${d.oitava} · ${nomeDaNota(estado.base)}–${nomeDaNota(estado.base + 24)} (notas ${estado.base}–${estado.base + 24})`);
+  texto('texto-vozes', `8 vozes · ${som.vozes} tocando`);
+
+  // pads
+  const banco = d.banco, notas = mapa.mapa.pads['banco' + banco];
+  texto('rotulo-pads', `Pads · canal ${mapa.mapa.pads.canal} · banco ${banco}`);
+  for (let i = 0; i < 8; i++) {
+    const chave = banco + i, el = padEls[i];
+    const aceso = estado.pads.has(chave) || agora - (estado.padsFlash.get(chave) ?? -1e9) < FLASH_PAD;
+    el.classList.toggle('aceso', aceso);
+    const n = notas[i]; const s = n == null ? '—' : String(n);
+    const span = el.querySelector('.nota'); if (span.textContent !== s) span.textContent = s;
+  }
+
+  // knobs
+  for (let i = 0; i < 8; i++) {
+    const v = estado.knobs[i], el = knobEls[i];
+    el.querySelector('.arco').setAttribute('d', v ? arco(135, 135 + (270 * v) / 127) : '');
+    const sv = el.querySelector('.valor'), s = v == null ? '—' : String(v);
+    if (sv.textContent !== s) sv.textContent = s;
+    const nome = el.querySelector('.nome'), sn = `K${i + 1} · CC ${mapa.mapa.knobs.cc[i]}`;
+    if (nome.textContent !== sn) nome.textContent = sn;
+  }
+
+  // joystick
+  $('ponto').style.transform = `translate(${((estado.jx / 8192) * 28).toFixed(1)}px, ${((-estado.jy / 127) * 28).toFixed(1)}px)`;
+  texto('jx', (estado.jx > 0 ? '+' : '') + estado.jx); texto('jy', String(estado.jy));
+
+  // botões locais deduzidos
+  sub('bt-arp', d.arp ? (d.divisao || `${d.intervaloArp} ms`) : 'off', d.arp);
+  sub('bt-tap', `${d.bpm} bpm`, false);
+  sub('bt-oct-mais', `oct ${d.oitava > 0 ? '+' : ''}${d.oitava}`, d.oitava > 0);
+  $('bt-oct-menos').classList.toggle('aceso', d.oitava < 0);
+  sub('bt-full', d.fullLevel ? 'on' : 'off', d.fullLevel);
+  sub('bt-repeat', d.noteRepeat ? 'on' : 'off', d.noteRepeat);
+  sub('bt-bank', banco, banco === 'B', 'verde');
+  sub('bt-cc', d.cc ? 'on' : 'off', d.cc);
+  sub('bt-pc', d.progChange ? 'on' : 'off', d.progChange);
+  sub('bt-prog', d.programa, false);
+
+  // visor
+  const visor = estado.conectada || estado.ultimo !== '—'
+    ? `PGM: ${d.programa}<br>BPM: ${d.bpm}<br><span class="fraco">oct ${d.oitava} · banco ${banco} · timbre: provisório</span>`
+    : 'PGM: —<br>BPM: —<br><span class="fraco">esperando a MPK</span>';
+  if ($('visor').innerHTML !== visor) $('visor').innerHTML = visor;
+
+  // rodapé
+  texto('ultimo', estado.ultimo + (estado.aviso ? `   ·   ${estado.aviso}` : ''));
+  const b = mapa.mapa.pads.bancoB.filter((n) => n != null).length;
+  texto('mapa-info', `${mapa.programa()} · medido ${mapa.mapa.medido} · banco B ${b}/8`);
+}
+requestAnimationFrame(pintar);
+
+/* ---------- arranque ---------- */
+midi.iniciar();
+window.mpk = { injetar: midi.injetar, mapa, deducao, som, estado, nivel: () => som.nivel() };

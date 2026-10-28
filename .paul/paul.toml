@@ -1,0 +1,34 @@
+name = "mpk-mini"
+version = "0.0.0"
+status = "active"
+path = "mpk-mini"
+tags = ["midi", "web-audio", "mpk-mini-3"]
+
+[paul]
+version = "1.4"
+source = "https://chrisai.cv/skool"
+
+[milestone]
+name = "v0.1 Tocar"
+version = "0.1.0"
+status = "in_progress"
+phases = 4
+
+[phase]
+number = 1
+name = "Controladora na tela"
+status = "in_progress"
+plans_completed = 1
+
+[loop]
+position = "UNIFY"
+plan = "01-01"
+plan_path = "phases/01-controladora-na-tela/01-01-PLAN.md"
+
+[satellite]
+groom = true
+
+[stats]
+total_plans = 1
+total_phases = 4
+last_activity = "2026-10-28T00:10:00-03:00"

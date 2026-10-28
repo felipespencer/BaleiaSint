@@ -1,0 +1,99 @@
+---
+description: "MPK mini — marcos e fases"
+type: Roadmap
+about: "mpk-mini"
+---
+
+# Rumo: MPK mini
+
+## Visão geral
+
+Primeiro marco: tocar. A controladora aparece na tela e cada controle faz alguma coisa; as teclas tocam
+sintetizadores clássicos e os pads tocam 808 e 909. Segundo marco: a drum machine.
+
+## Marco atual
+
+**v0.1 Tocar** (v0.1.0)
+Status: Em andamento
+Fases: 1 de 4 concluídas
+
+## Fases
+
+| Fase | Nome | Planos | Status | Concluída |
+|------|------|--------|--------|-----------|
+| 1 | Controladora na tela | 1 | Concluída | 2026-10-28 |
+| 2 | Timbres clássicos nas teclas | 2 | Planejando | - |
+| 3 | Bateria nos pads | 2 | Não começou | - |
+| 4 | Acabamento | 1 | Não começou | - |
+
+## Detalhe das fases
+
+### Fase 1: Controladora na tela
+
+**Objetivo:** a página detecta a MPK mini 3, espelha todos os controles na tela e já faz um som provisório, para
+provar o caminho MIDI → tela → áudio.
+**Depende de:** nada
+**Pesquisa:** não precisa (mapa já medido em 2026-10-27)
+
+**Escopo:**
+- Esqueleto: página, servidor local, desenho da controladora (teclas, pads com banco, knobs, joystick)
+- Web MIDI: detecção, hot-plug, parser, mapa medido, modo "aprender", injeção de mensagens para teste
+- Som provisório: um sintetizador simples e um estalo nos pads, só para ouvir a latência
+- Conferência com a controladora real (banco B, oct, arp)
+
+**Planos:**
+- [x] 01-01: Controladora na tela com som provisório (2026-10-28)
+
+### Fase 2: Timbres clássicos nas teclas
+
+**Objetivo:** 8 timbres de sintetizador clássico nas teclas, com knobs, pitch bend e modulação funcionando.
+**Depende de:** Fase 1
+**Pesquisa:** pouca (receitas de síntese subtrativa e FM são conhecidas)
+
+**Escopo:**
+- Motor de síntese polifônico: osciladores, filtro, envelopes, LFO, saturação leve
+- Timbres: baixo Moog, lead 303, pad Juno, strings, piano elétrico (FM), órgão, brass, pluck
+- Knobs → cutoff, ressonância, ataque, decaimento, sustain, release, LFO, volume
+- Troca de timbre pela controladora (a definir no plano: pads do banco B com shift na tela, ou PROG SELECT)
+
+**Planos:**
+- [ ] 02-01: Motor de síntese e 4 timbres
+- [ ] 02-02: Mais 4 timbres, knobs e troca pela controladora
+
+### Fase 3: Bateria nos pads
+
+**Objetivo:** kits 808 e 909 nos pads, sintetizados, com velocidade e knobs de afinação e decaimento.
+**Depende de:** Fase 1 (Fase 2 só para o motor compartilhado)
+**Pesquisa:** pouca (io-808 e Driftbox como referência)
+
+**Escopo:**
+- Kit 808: bumbo, caixa, palmas, chimbal fechado e aberto, tom, cowbell, prato
+- Kit 909: bumbo, caixa, palmas, chimbal fechado e aberto, tom, ride, crash
+- Choke do chimbal aberto pelo fechado; FULL LEVEL e NOTE REPEAT da própria MPK funcionando
+- Knobs em foco na bateria: afinação, decaimento, tom, volume por peça
+
+**Planos:**
+- [ ] 03-01: Kit 808
+- [ ] 03-02: Kit 909 e knobs da bateria
+
+### Fase 4: Acabamento
+
+**Objetivo:** abrir e tocar sem pensar: estado guardado, latência medida, LEIA-ME.
+**Depende de:** Fases 2 e 3
+**Pesquisa:** não precisa
+
+**Escopo:**
+- Guardar timbre, kit e knobs entre sessões
+- Medir latência e mostrar; checar que não há cliques nem vozes presas
+- LEIA-ME em português, repositório no GitHub
+
+**Planos:**
+- [ ] 04-01: Acabamento e publicação
+
+## Marcos futuros
+
+- **v0.2 Drum machine:** sequenciador de 16 passos nos pads (banco A + B), tempo com TAP, gravação ao vivo, swing.
+
+---
+*Criado: 2026-10-27*
+*Última atualização: 2026-10-27*

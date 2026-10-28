@@ -1,0 +1,23 @@
+# .paul/ledger.toml — histórico de sessões (só acrescenta)
+
+[[entry]]
+action = "init"
+at = "2026-10-27T11:30:00-03:00"
+
+[[entry]]
+action = "plan"
+phase = 1
+plan = "01-01"
+at = "2026-10-27T12:00:00-03:00"
+
+[[entry]]
+action = "apply"
+phase = 1
+plan = "01-01"
+at = "2026-10-27T23:50:00-03:00"
+
+[[entry]]
+action = "unify"
+phase = 1
+plan = "01-01"
+at = "2026-10-28T00:10:00-03:00"

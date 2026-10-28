@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MPK mini</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <h1>MPK mini</h1>
+  <div class="status"><span class="luz" id="luz"></span><span id="status">pedindo acesso MIDI…</span></div>
+  <div class="espaco"></div>
+  <span class="status" id="latencia">som desligado</span>
+  <button id="bt-aprender" title="clique aqui, depois num pad, knob ou no joystick da tela, e mexa nele na MPK">aprender</button>
+  <button id="bt-som" class="principal">Ligar som</button>
+</header>
+
+<main>
+  <section class="controladora">
+    <div class="cima">
+      <!-- esquerda: joystick e botões locais, na ordem da MPK -->
+      <div>
+        <div class="linhaj">
+          <div class="joystick" id="joystick" data-controle="joystick"><div class="eixo h"></div><div class="eixo v"></div><div class="ponto" id="ponto"></div></div>
+          <div class="leitura">X<br><span id="jx">0</span><br><br>Y<br><span id="jy">0</span></div>
+        </div>
+        <div class="grupo">
+          <div class="titulo">ARPEGGIATOR</div>
+          <div class="botoes" style="margin:0">
+            <div class="bt" id="bt-arp">ON/OFF<span class="sub">off</span></div>
+            <div class="bt" id="bt-tap">TAP TEMPO<span class="sub">120 bpm</span></div>
+          </div>
+        </div>
+        <div class="botoes">
+          <div class="bt" id="bt-oct-menos">OCT −</div>
+          <div class="bt" id="bt-oct-mais">OCT +<span class="sub">oct 0</span></div>
+        </div>
+        <div class="botoes">
+          <div class="bt" id="bt-full">FULL LEVEL<span class="sub">off</span></div>
+          <div class="bt" id="bt-repeat">NOTE REPEAT<span class="sub">off</span></div>
+        </div>
+      </div>
+
+      <!-- centro: pads -->
+      <div>
+        <div class="rotulo" id="rotulo-pads">Pads · canal 10 · banco A</div>
+        <div class="pads" id="pads"></div>
+      </div>
+
+      <!-- direita: visor, pad controls, knobs -->
+      <div>
+        <div class="direita-topo">
+          <div class="visor" id="visor">PGM: —<br>BPM: —<br><span class="fraco">esperando a MPK</span></div>
+          <div>
+            <div class="rotulo">Pad controls</div>
+            <div class="padcontrols">
+              <div class="bt" id="bt-bank">BANK A/B<span class="sub">A</span></div>
+              <div class="bt" id="bt-cc">CC<span class="sub">off</span></div>
+              <div class="bt" id="bt-pc">PROG CHANGE<span class="sub">off</span></div>
+              <div class="bt cego" id="bt-prog">PROG SELECT<span class="sub">—</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="rotulo">Knobs · CC 70–77</div>
+        <div class="knobs" id="knobs"></div>
+      </div>
+    </div>
+
+    <div class="rotulos-arp" id="rotulos"></div>
+    <div class="teclado">
+      <div class="brancas" id="brancas"></div>
+      <div class="pretas" id="pretas"></div>
+    </div>
+    <div class="oitava"><span id="texto-oitava">oct 0 · C3–C5 (notas 48–72)</span><span id="texto-vozes">8 vozes · 0 tocando</span></div>
+  </section>
+
+  <div class="rodape">
+    <div>último evento: <b id="ultimo">—</b></div>
+    <div>mapa: <b id="mapa-info">—</b> · <a href="#" id="bt-exportar">exportar</a> · <a href="#" id="bt-restaurar">restaurar</a></div>
+  </div>
+  <p class="legenda" id="legenda"><i></i> deduzido pelo que a MPK manda <i class="t"></i> não dá para ler, mostra o que o app sabe</p>
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
