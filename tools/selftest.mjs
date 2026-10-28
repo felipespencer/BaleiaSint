@@ -111,6 +111,8 @@ conferir('parâmetros iniciais têm as 8 chaves', Object.keys(parametrosIniciais
 conferir('escala do corte ida e volta', Math.round(paraReal('corte', deReal('corte', 1200))), 1200);
 conferir('escala do ataque ida e volta', +paraReal('ataque', deReal('ataque', 0.5)).toFixed(3), 0.5);
 conferir('Baixo Moog é mono', TIMBRES[0].mono, true);
+conferir('8 timbres na faixa', TIMBRES.length, 8);
+conferir('Lead 303 é mono com glide', [TIMBRES[4].nome, TIMBRES[4].mono, TIMBRES[4].glide > 0], ['Lead 303', true, true]);
 
 /* ---- resultado ---- */
 if (falhas.length) {

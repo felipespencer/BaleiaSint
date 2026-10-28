@@ -15,15 +15,15 @@ sintetizadores clássicos e os pads tocam 808 e 909. Segundo marco: a drum machi
 
 **v0.1 Tocar** (v0.1.0)
 Status: Em andamento
-Fases: 1 de 4 concluídas
+Fases: 2 de 4 concluídas
 
 ## Fases
 
 | Fase | Nome | Planos | Status | Concluída |
 |------|------|--------|--------|-----------|
 | 1 | Controladora na tela | 1 | Concluída | 2026-10-28 |
-| 2 | Timbres clássicos nas teclas | 2 | Em andamento (1 de 2) | - |
-| 3 | Bateria nos pads | 2 | Não começou | - |
+| 2 | Timbres clássicos nas teclas | 2 | Concluída | 2026-10-28 |
+| 3 | Bateria nos pads | 2 | Em andamento | - |
 | 4 | Acabamento | 1 | Não começou | - |
 
 ## Detalhe das fases
@@ -58,7 +58,7 @@ provar o caminho MIDI → tela → áudio.
 
 **Planos:**
 - [x] 02-01: Motor de síntese e 4 timbres (2026-10-28)
-- [ ] 02-02: Mais 4 timbres, knobs e troca pela controladora
+- [x] 02-02: Mais 4 timbres, soltar tudo e demos (2026-10-28)
 
 ### Fase 3: Bateria nos pads
 

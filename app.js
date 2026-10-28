@@ -146,9 +146,21 @@ function aoMensagem(m, origem) {
   marcar();
 }
 
+function soltarTudo(motivo) {
+  som.sintetizador?.soltarTudo();
+  estado.teclas.clear(); estado.pads.clear();
+  estado.aviso = `notas soltas (${motivo})`;
+  marcar();
+}
+
 const midi = criarMidi({
   aoMensagem,
-  aoEstado: (s) => { Object.assign(estado, { conectada: s.conectada, nome: s.nome, erro: s.erro }); marcar(); },
+  aoEstado: (s) => {
+    const caiu = estado.conectada && !s.conectada;
+    Object.assign(estado, { conectada: s.conectada, nome: s.nome, erro: s.erro });
+    if (caiu) soltarTudo('MPK desconectada');
+    marcar();
+  },
 });
 
 mapa.aoMudar(() => { deducao.definirPrograma(mapa.programa()); marcar(); });
@@ -192,6 +204,7 @@ $('bt-som').addEventListener('click', () => {
   $('bt-som').textContent = 'som ligado'; $('bt-som').classList.add('ligado');
   marcar();
 });
+$('bt-som').addEventListener('dblclick', () => soltarTudo('duplo clique'));
 $('bt-exportar').addEventListener('click', (e) => {
   e.preventDefault();
   const blob = new Blob([mapa.exportar()], { type: 'application/json' });
@@ -297,6 +310,10 @@ const FRASES = {
   'Pad Juno': [[60, 0, 3.2, 80], [64, 0, 3.2, 75], [67, 0, 3.2, 78], [71, 0.02, 3.2, 70]],
   'Piano elétrico': [[60, 0, 1.4, 100], [64, .3, 1.1, 85], [67, .6, .8, 90], [72, .9, 1.6, 110], [55, 2, 2.5, 95], [62, 2, 2.5, 80], [65, 2, 2.5, 85], [69, 2.02, 2.5, 90]],
   'Órgão': [[55, 0, 1.9, 100], [60, 0, 1.9, 100], [64, 0, 1.9, 100], [57, 2, 2.2, 100], [60, 2, 2.2, 100], [65, 2, 2.2, 100], [48, 2, 2.2, 100]],
+  'Lead 303': [[45, 0, .18, 120], [45, .25, .18, 70], [57, .5, .3, 110], [45, .75, .18, 70], [48, 1, .18, 100], [45, 1.25, .18, 70], [52, 1.5, .4, 120], [50, 1.75, .18, 80], [45, 2, .18, 110], [45, 2.25, .18, 70], [60, 2.5, .6, 125], [57, 2.75, .9, 100], [45, 3.75, 1, 115]],
+  'Strings': [[48, 0, 4.2, 80], [55, 0, 4.2, 75], [60, 0, 4.2, 80], [64, 0.05, 4.2, 70], [67, 0.1, 4.2, 65]],
+  'Brass': [[55, 0, .4, 110], [55, .5, .4, 100], [60, 1, .9, 120], [59, 2, .4, 100], [60, 2.5, .4, 105], [62, 3, 1.5, 120], [50, 3, 1.5, 110], [55, 3, 1.5, 100]],
+  'Pluck': [[60, 0, .3, 100], [64, .2, .3, 90], [67, .4, .3, 110], [72, .6, .3, 95], [67, .8, .3, 85], [64, 1, .3, 100], [60, 1.2, .3, 90], [62, 1.5, .3, 105], [65, 1.7, .3, 95], [69, 1.9, .3, 110], [74, 2.1, .3, 100], [69, 2.3, .3, 90], [65, 2.5, .3, 95], [62, 2.7, .3, 85], [60, 3.1, 1.5, 120], [64, 3.1, 1.5, 110], [67, 3.1, 1.5, 115]],
 };
 const FRASE_PADRAO = [[60, 0, .5, 100], [64, .5, .5, 90], [67, 1, .5, 100], [72, 1.5, 1.5, 110], [60, 3, 1.5, 90], [64, 3, 1.5, 90], [67, 3, 1.5, 90]];
 
@@ -329,4 +346,4 @@ async function gravarDemos() { const r = []; for (let i = 0; i < TIMBRES.length;
 
 /* ---------- arranque ---------- */
 midi.iniciar();
-window.mpk = { injetar: midi.injetar, mapa, deducao, som, estado, nivel: () => som.nivel(), centroide: () => som.centroide(), escolherTimbre, gravarDemo, gravarDemos, TIMBRES };
+window.mpk = { injetar: midi.injetar, mapa, deducao, som, estado, nivel: () => som.nivel(), centroide: () => som.centroide(), escolherTimbre, gravarDemo, gravarDemos, soltarTudo, TIMBRES };
