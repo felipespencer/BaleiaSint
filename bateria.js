@@ -1,5 +1,5 @@
 // Motor de percussão: sintetiza as peças de kits.js. Funciona em AudioContext e em OfflineAudioContext.
-import { KITS, METAL_808 } from './kits.js';
+import { KITS, METAL_808, METAL_909 } from './kits.js';
 
 const MIN = 0.0001;
 // compensação de nível por tipo: as peças metálicas e de ruído saem muito mais baixas dos filtros
@@ -8,6 +8,7 @@ const COMPENSACAO = { bumbo: 1, tom: 1, caixa: 14, palmas: 9, chimbal: 30, prato
 export function criarBateria(ctx, destino, kits = KITS) {
   let kitAtual = 0;
   const ajustes = kits.map((k) => k.pecas.map(() => ({ afinacao: 0, decaimento: 1, tom: 0.5, nivel: 1 })));
+  const ajustesKit = kits.map(() => ({ afinacao: 0, decaimento: 1, tom: 0.5, nivel: 1 }));
   const grupos = new Map();              // nome do grupo → vozes ativas (para choke)
   let ativas = 0;
 
@@ -23,7 +24,7 @@ export function criarBateria(ctx, destino, kits = KITS) {
   { const c = new Float32Array(1024), drive = 4, norm = Math.tanh(drive); for (let i = 0; i < 1024; i++) { const x = (i / 1023) * 2 - 1; c[i] = Math.tanh(x * drive) / norm; } sat.curve = c; sat.oversample = '2x'; }
   sat.connect(saida);
 
-  const ruido = (quando, dur) => { const s = ctx.createBufferSource(); s.buffer = ruidoBuffer; s.start(quando); s.stop(quando + dur + 0.05); return s; };
+  const ruido = (quando, dur) => { const s = ctx.createBufferSource(); s.buffer = ruidoBuffer; s.loop = true; s.start(quando); s.stop(quando + dur + 0.05); return s; };
   const osc = (tipo, freq, quando, dur) => { const o = ctx.createOscillator(); o.type = tipo; o.frequency.value = freq; o.start(quando); o.stop(quando + dur + 0.05); return o; };
   const filtro = (tipo, freq, q = 1) => { const f = ctx.createBiquadFilter(); f.type = tipo; f.frequency.value = freq; f.Q.value = q; return f; };
   const decai = (g, nivel, quando, tempo) => { g.gain.setValueAtTime(Math.max(nivel, MIN), quando); g.gain.setTargetAtTime(MIN, quando, Math.max(0.002, tempo) / 4); };
@@ -43,11 +44,14 @@ export function criarBateria(ctx, destino, kits = KITS) {
 
   function bater(indice, vel, quando = ctx.currentTime) {
     const kit = kits[kitAtual], p = kit.pecas[indice]; if (!p) return;
-    const aj = ajustes[kitAtual][indice];
+    const ap = ajustes[kitAtual][indice], ak = ajustesKit[kitAtual];
+    // ajustes da peça e do kit somados
+    const aj = { afinacao: ap.afinacao + ak.afinacao, decaimento: ap.decaimento * ak.decaimento, tom: Math.min(1, Math.max(0, ap.tom + ak.tom - 0.5)), nivel: ap.nivel * ak.nivel };
     const velN = Math.min(1, Math.max(0, vel / 127));
     const amp = velN * velN * p.nivel * aj.nivel * (COMPENSACAO[p.tipo] || 1);
     const afin = 2 ** (aj.afinacao / 12);
     const dec = (x) => x * aj.decaimento;
+    const metalDe = kits[kitAtual].nome === '909' ? METAL_909 : METAL_808;
     if (p.choke && p.grupo) calar(p.grupo, quando);
 
     const ganho = ctx.createGain();
@@ -63,8 +67,8 @@ export function criarBateria(ctx, destino, kits = KITS) {
         o.connect(ganho); fontes.push(o);
         decai(ganho, amp, quando, dec(p.decaimento));
         // clique: ruído filtrado curtíssimo, mais forte com a velocidade
-        const r = ruido(quando, 0.02), fc = filtro('bandpass', 3000 * (0.5 + aj.tom), 1), gc = ctx.createGain();
-        decai(gc, amp * p.clique * velN, quando, 0.005);
+        const r = ruido(quando, 0.02), fc = p.cliqueHp ? filtro('highpass', p.cliqueHp * (0.5 + aj.tom), 0.7) : filtro('bandpass', 3000 * (0.5 + aj.tom), 1), gc = ctx.createGain();
+        decai(gc, amp * p.clique * velN, quando, p.cliqueHp ? 0.004 : 0.005);
         r.connect(fc); fc.connect(gc); gc.connect(saida); fontes.push(r); nos.push(fc, gc);
         destinoPeca = p.saturacao ? sat : saida;
         break;
@@ -103,11 +107,22 @@ export function criarBateria(ctx, destino, kits = KITS) {
       case 'chimbal': case 'prato': case 'ride': case 'crash': {
         dur = dec(p.decaimento) * 3 + 0.1;
         const metal = ctx.createGain(); metal.gain.value = 1 / 6; nos.push(metal);
-        for (const f of METAL_808) { const o = osc('square', f * afin * (p.tipo === 'chimbal' ? 1 : 0.8), quando, dur); o.connect(metal); fontes.push(o); }
+        for (const f of metalDe) { const o = osc('square', f * afin * (p.tipo === 'chimbal' ? 1 : 0.8), quando, dur); o.connect(metal); fontes.push(o); }
         const fb = filtro('bandpass', (p.bp || 10000) * (0.6 + 0.8 * aj.tom), p.tipo === 'chimbal' ? 1 : 0.5);
         const fh = filtro('highpass', p.tipo === 'chimbal' ? 7000 : 4000, 0.7);
         metal.connect(fb); fb.connect(fh); fh.connect(ganho); nos.push(fb, fh);
-        if (p.tipo !== 'chimbal') { const r = ruido(quando, dur), fr = filtro('highpass', 6000, 0.7), gr = ctx.createGain(); decai(gr, amp * 0.5, quando, dec(p.decaimento)); r.connect(fr); fr.connect(gr); gr.connect(saida); fontes.push(r); nos.push(fr, gr); }
+        // ruído: sempre nos pratos, e no chimbal quando a receita pede (909)
+        const mixRuido = p.tipo === 'chimbal' ? (p.ruido || 0) : (p.tipo === 'crash' ? 0.9 : 0.5);
+        if (mixRuido > 0) {
+          const r = ruido(quando, dur), fr = filtro('highpass', p.tipo === 'chimbal' ? 8000 : (p.tipo === 'crash' ? 4000 : 6000), 0.7), gr = ctx.createGain();
+          decai(gr, amp * mixRuido / (COMPENSACAO[p.tipo] || 1) * (p.tipo === 'chimbal' ? 5 : 4), quando, dec(p.decaimento) * (p.tipo === 'chimbal' ? 0.8 : 1));
+          r.connect(fr); fr.connect(gr); gr.connect(saida); fontes.push(r); nos.push(fr, gr);
+        }
+        if (p.tipo === 'ride' && p.ping) {
+          const o = osc('sine', p.ping * afin, quando, dur), g = ctx.createGain();
+          decai(g, amp / (COMPENSACAO.ride || 1) * 0.35, quando, Math.min(0.6, dec(p.decaimento)));
+          o.connect(g); g.connect(saida); fontes.push(o); nos.push(g);
+        }
         decai(ganho, amp, quando, dec(p.decaimento));
         break;
       }
@@ -131,9 +146,11 @@ export function criarBateria(ctx, destino, kits = KITS) {
   }
 
   function ajustar(indice, mudancas, kit = kitAtual) { Object.assign(ajustes[kit][indice], mudancas); return ajustes[kit][indice]; }
+  function ajustarKit(mudancas, kit = kitAtual) { Object.assign(ajustesKit[kit], mudancas); return ajustesKit[kit]; }
 
   return {
-    bater, ajustar,
+    bater, ajustar, ajustarKit,
+    get ajustesKit() { return ajustesKit[kitAtual]; },
     definirKit(i) { if (i < 0 || i >= kits.length || i === kitAtual) return false; kitAtual = i; return true; },
     get kit() { return kitAtual; }, get kits() { return kits; }, get pecas() { return kits[kitAtual].pecas; },
     get ajustes() { return ajustes[kitAtual]; }, get ativas() { return ativas; },

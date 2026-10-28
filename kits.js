@@ -19,7 +19,24 @@ export const KITS = [
       { nome: 'Prato', tipo: 'prato', bp: 8000, decaimento: 2.2, nivel: 0.4 },
     ],
   },
+  {
+    nome: '909',
+    descricao: 'TR-909: bumbo curto com estalo, caixa de ruído, chimbais com ruído, ride e crash',
+    pecas: [
+      { nome: 'Bumbo', tipo: 'bumbo', freqIni: 200, freqFim: 50, queda: 0.04, decaimento: 0.3, clique: 0.8, cliqueHp: 2000, saturacao: 0.6, nivel: 1 },
+      { nome: 'Caixa', tipo: 'caixa', tons: [200, 280], decTons: 0.08, ruidoHp: 800, decRuido: 0.25, mixRuido: 0.75, nivel: 0.85 },
+      { nome: 'Palmas', tipo: 'palmas', freq: 1100, q: 1.2, rajadas: 4, espaco: 0.011, decRajada: 0.008, cauda: 0.25, nivel: 0.7 },
+      { nome: 'Chimbal F', tipo: 'chimbal', decaimento: 0.08, ruido: 0.6, grupo: 'chimbal', choke: true, nivel: 0.8 },
+      { nome: 'Chimbal A', tipo: 'chimbal', decaimento: 0.45, ruido: 0.6, grupo: 'chimbal', nivel: 0.5 },
+      { nome: 'Tom', tipo: 'tom', freqIni: 180, freqFim: 90, queda: 0.07, decaimento: 0.3, nivel: 0.85 },
+      { nome: 'Ride', tipo: 'ride', bp: 6000, decaimento: 1.7, ping: 1800, nivel: 0.45 },
+      { nome: 'Crash', tipo: 'crash', bp: 5000, decaimento: 3.6, nivel: 0.45 },
+    ],
+  },
 ];
+
+// metal do 909: razões um pouco diferentes, mais "ruidoso"
+export const METAL_909 = [245, 318, 387, 530, 612, 834];
 
 // frequências das seis quadradas do chimbal/prato do 808 (razões do circuito original)
 export const METAL_808 = [205.3, 304.4, 369.6, 522.7, 540, 800];

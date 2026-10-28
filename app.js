@@ -23,7 +23,24 @@ const estado = {
   teclas: new Map(), pads: new Map(), padsFlash: new Map(), knobs: Array(8).fill(null),
   jx: 0, jy: 0, base: mapa.base, ultimo: '—', conectada: false, nome: null, erro: null, aviso: '',
   timbre: 0, kit: 0,
+  foco: 'sintetizador', ultimaPeca: 0,
 };
+const ROTULOS_BATERIA = ['AFINAÇÃO', 'DECAIM', 'TOM', 'NÍVEL', 'KIT AFIN', 'KIT DEC', 'KIT TOM', 'KIT VOL'];
+// knob 0..127 ↔ ajuste da bateria
+const AJUSTE = {
+  afinacao: { real: (v) => (v / 127) * 24 - 12, knob: (a) => ((a + 12) / 24) * 127 },
+  decaimento: { real: (v) => 0.25 * 16 ** (v / 127), knob: (a) => (Math.log(a / 0.25) / Math.log(16)) * 127 },
+  tom: { real: (v) => v / 127, knob: (a) => a * 127 },
+  nivel: { real: (v) => (v / 127) * 1.5, knob: (a) => (a / 1.5) * 127 },
+};
+const CHAVES_AJUSTE = ['afinacao', 'decaimento', 'tom', 'nivel'];
+
+function focar(foco, peca) {
+  const mudou = foco !== estado.foco || (foco === 'bateria' && peca !== estado.ultimaPeca);
+  estado.foco = foco;
+  if (foco === 'bateria') estado.ultimaPeca = peca;
+  if (mudou) estado.knobs.fill(null);
+}
 let sujo = true;
 const marcar = () => { sujo = true; };
 
@@ -130,19 +147,24 @@ construirTeclado(estado.base);
 function tratar(ev) {
   switch (ev.controle) {
     case 'tecla':
-      if (ev.ligado) { estado.teclas.set(ev.nota, ev.velocidade); som.teclaOn(ev.nota, ev.velocidade); }
+      if (ev.ligado) { estado.teclas.set(ev.nota, ev.velocidade); som.teclaOn(ev.nota, ev.velocidade); focar('sintetizador'); }
       else { estado.teclas.delete(ev.nota); som.teclaOff(ev.nota); }
       if (ev.base !== estado.base) { estado.base = ev.base; construirTeclado(estado.base); }
       break;
     case 'pad': {
       const chave = ev.banco + ev.indice;
-      if (ev.ligado) { estado.pads.set(chave, ev.velocidade); estado.padsFlash.set(chave, performance.now()); som.pad(ev.indice, ev.velocidade); }
+      if (ev.ligado) { estado.pads.set(chave, ev.velocidade); estado.padsFlash.set(chave, performance.now()); som.pad(ev.indice, ev.velocidade); focar('bateria', ev.indice); }
       else estado.pads.delete(chave);
       if (ev.novo) estado.aviso = `banco B: pad ${ev.indice + 1} = nota ${ev.nota} (registrado)`;
       break;
     }
     case 'knob':
-      estado.knobs[ev.indice] = ev.valor; som.knob(ev.indice, ev.valor);
+      estado.knobs[ev.indice] = ev.valor;
+      if (estado.foco === 'bateria' && som.bateria) {
+        const chave = CHAVES_AJUSTE[ev.indice % 4], valor = AJUSTE[chave].real(ev.valor);
+        if (ev.indice < 4) som.bateria.ajustar(estado.ultimaPeca, { [chave]: valor });
+        else som.bateria.ajustarKit({ [chave]: valor });
+      } else som.knob(ev.indice, ev.valor);
       break;
     case 'joystick':
       if (ev.eixo === 'x') { estado.jx = ev.valor; som.bend(ev.valor); }
@@ -283,12 +305,19 @@ function pintar() {
   }
   for (let i = 0; i < 8; i++) kitEls[i].classList.toggle('ativo', i === estado.kit);
 
-  // knobs: valor girado, ou o guardado do timbre (em cinza)
+  // knobs: valor girado, ou o guardado do timbre / da peça (em cinza); rótulo conforme o foco
+  const focoBateria = estado.foco === 'bateria';
   const guardados = som.sintetizador ? som.sintetizador.parametros[estado.timbre] : null;
+  const ajPeca = som.bateria ? som.bateria.ajustes[estado.ultimaPeca] : null, ajKit = som.bateria ? som.bateria.ajustesKit : null;
   for (let i = 0; i < 8; i++) {
     const el = knobEls[i];
     let v = estado.knobs[i], guardado = false;
-    if (v == null && guardados) { v = Math.round(guardados[PARAMETROS[i]] * 127); guardado = true; }
+    if (v == null) {
+      if (focoBateria && ajPeca) { const a = (i < 4 ? ajPeca : ajKit)[CHAVES_AJUSTE[i % 4]]; v = Math.round(Math.min(127, Math.max(0, AJUSTE[CHAVES_AJUSTE[i % 4]].knob(a)))); guardado = true; }
+      else if (!focoBateria && guardados) { v = Math.round(guardados[PARAMETROS[i]] * 127); guardado = true; }
+    }
+    const rotulo = el.querySelector('.param'), sr = focoBateria ? ROTULOS_BATERIA[i] : ROTULOS[PARAMETROS[i]];
+    if (rotulo.textContent !== sr) rotulo.textContent = sr;
     el.querySelector('.arco').setAttribute('d', v ? arco(135, 135 + (270 * v) / 127) : '');
     el.querySelector('.arco').setAttribute('stroke', guardado ? '#7c5a3a' : '#ff7a1a');
     const sv = el.querySelector('.valor'), s = v == null ? '—' : String(v);
@@ -317,7 +346,7 @@ function pintar() {
   // visor
   const nomeTimbre = TIMBRES[estado.timbre]?.nome ?? '—';
   const visor = estado.conectada || estado.ultimo !== '—'
-    ? `PGM: ${d.programa}<br>BPM: ${d.bpm}<br><span class="fraco">oct ${d.oitava} · banco ${banco} · timbre: ${nomeTimbre}</span>`
+    ? `PGM: ${d.programa}<br>BPM: ${d.bpm}<br><span class="fraco">oct ${d.oitava} · banco ${banco} · timbre: ${nomeTimbre}<br>knobs: ${focoBateria ? 'bateria · ' + (pecas[estado.ultimaPeca]?.nome ?? '') : 'sintetizador'}</span>`
     : 'PGM: —<br>BPM: —<br><span class="fraco">esperando a MPK</span>';
   if ($('visor').innerHTML !== visor) $('visor').innerHTML = visor;
 

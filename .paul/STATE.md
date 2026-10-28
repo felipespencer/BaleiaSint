@@ -17,21 +17,23 @@ controles da controladora.
 ## Posição atual
 
 Marco: v0.1 Tocar
-Fase: 2 de 4 (Timbres clássicos nas teclas) — Aplicando
-Plano: 02-01 criado e em execução (autorização do Felipe em 2026-10-28 para seguir sozinho por ~4 h)
-Status: Fase 1 fechada (01-01 aprovado por ele na MPK real); 02-01 em APPLY
-Última atividade: 2026-10-28 — 01-01 unificado; plano 02-01 escrito; começando o motor de síntese
+Fase: 4 de 4 (Acabamento) — Aplicando
+Plano: 04-01 criado e em execução (autorização do Felipe em 2026-10-28 para seguir sozinho por ~4 h)
+Status: Fases 1, 2 e 3 fechadas; 8 timbres e 2 kits com demos enviados; 04-01 em APPLY
+Última atividade: 2026-10-28 (madrugada) — 03-02 unificado (909, foco dos knobs); plano 04-01 escrito
 
 Progresso:
-- Marco: [██░░░░░░░░] 17%
+- Marco: [████████░░] 83%
 - Fase 1: [██████████] 100% ✓
-- Fase 2: [░░░░░░░░░░] 0%
+- Fase 2: [██████████] 100% ✓
+- Fase 3: [██████████] 100% ✓
+- Fase 4: [░░░░░░░░░░] 0%
 
 ## Posição no ciclo
 
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ✓        ◐        ○     [02-01 em execução, sem o Felipe (autorizado)]
+  ✓        ◐        ○     [04-01 em execução, sem o Felipe (autorizado)]
 ```
 
 ## Contexto acumulado

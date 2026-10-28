@@ -120,6 +120,8 @@ conferir('kits com nomes únicos', new Set(KITS.map((k) => k.nome)).size, KITS.l
 for (const k of KITS) conferir(`kit válido: ${k.nome}`, validarKit(k), []);
 conferir('kit inválido é pego', validarKit({ nome: 'x', pecas: [] }).length > 0, true);
 conferir('808 tem choke no chimbal fechado', KITS[0].pecas[3].choke && KITS[0].pecas[3].grupo === KITS[0].pecas[4].grupo, true);
+conferir('2 kits: 808 e 909', KITS.map((k) => k.nome), ['808', '909']);
+conferir('909 tem ride e crash', [KITS[1].pecas[6].tipo, KITS[1].pecas[7].tipo], ['ride', 'crash']);
 
 /* ---- resultado ---- */
 if (falhas.length) {
