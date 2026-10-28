@@ -5,6 +5,7 @@ import { criarDeducao } from './deducao.js';
 import { criarSom, criarMotor } from './som.js';
 import { descrever, nomeDaNota } from './mensagens.js';
 import { TIMBRES, PARAMETROS, ROTULOS } from './timbres.js';
+import { KITS } from './kits.js';
 
 const $ = (id) => document.getElementById(id);
 const ROTULOS_ARP = ['1/4', '1/4T', '1/8', '1/8T', '1/16', '1/16T', '1/32', '1/32T', 'UP', 'DOWN', 'EXCL', 'INCL',
@@ -21,7 +22,7 @@ const som = criarSom();
 const estado = {
   teclas: new Map(), pads: new Map(), padsFlash: new Map(), knobs: Array(8).fill(null),
   jx: 0, jy: 0, base: mapa.base, ultimo: '—', conectada: false, nome: null, erro: null, aviso: '',
-  timbre: 0,
+  timbre: 0, kit: 0,
 };
 let sujo = true;
 const marcar = () => { sujo = true; };
@@ -58,7 +59,7 @@ const padEls = [];
   for (const i of ORDEM_PADS) {
     const el = document.createElement('div');
     el.className = 'pad'; el.dataset.controle = 'pad'; el.dataset.indice = i;
-    el.innerHTML = `<span>PAD ${i + 1}</span><span class="nota">—</span>`;
+    el.innerHTML = `<span class="peca">PAD ${i + 1}</span><span class="nota">—</span>`;
     raiz.appendChild(el);
     padEls[i] = el;
   }
@@ -77,6 +78,25 @@ const timbreEls = [];
     raiz.appendChild(el); timbreEls.push(el);
   }
 })();
+
+const kitEls = [];
+(function construirKits() {
+  const raiz = $('kits');
+  for (let i = 0; i < 8; i++) {
+    const k = KITS[i], el = document.createElement('div');
+    el.className = 'timbre' + (k ? '' : ' vazio'); el.dataset.kit = i;
+    el.innerHTML = `<span class="n">${i + 1}</span><span class="nome">${k ? k.nome : 'em breve'}</span>`;
+    if (k) el.addEventListener('click', () => { escolherKit(i); marcar(); });
+    raiz.appendChild(el); kitEls.push(el);
+  }
+})();
+
+function escolherKit(i) {
+  if (!KITS[i] || i === estado.kit) return;
+  estado.kit = i;
+  som.definirKit(i);
+  estado.aviso = `kit ${i + 1}: ${KITS[i].nome}`;
+}
 
 function escolherTimbre(i) {
   if (!TIMBRES[i] || i === estado.timbre) return;
@@ -130,6 +150,10 @@ function tratar(ev) {
       break;
     case 'program':
       if (TIMBRES[ev.valor]) escolherTimbre(ev.valor);
+      break;
+    case 'cc':
+      // pads em modo CC mandam CC 20–27 no canal 10: escolhe o kit
+      if (ev.canal === mapa.mapa.pads.canal && ev.cc >= 20 && ev.cc < 28 && ev.valor > 0 && KITS[ev.cc - 20]) escolherKit(ev.cc - 20);
       break;
     case 'aprendido':
       estado.aviso = `aprendido: ${ev.alvo} ${ev.alvo === 'pad' ? ev.indice + 1 + ' (banco ' + ev.banco + ')' : ev.alvo === 'knob' ? ev.indice + 1 : ev.indice} ← ${descrever(ev.mensagem)}`;
@@ -199,6 +223,7 @@ $('jy').dataset.controle = 'joystick'; $('jy').dataset.indice = 'y';
 $('bt-som').addEventListener('click', () => {
   som.ligar();
   som.definirTimbre(estado.timbre);
+  som.definirKit(estado.kit);
   // sem controladora: pede o MIDI de novo dentro do clique, que é quando o Chrome mostra a pergunta de permissão
   if (!estado.conectada) midi.iniciar();
   $('bt-som').textContent = 'som ligado'; $('bt-som').classList.add('ligado');
@@ -244,16 +269,19 @@ function pintar() {
   texto('texto-oitava', `oct ${d.oitava > 0 ? '+' : ''}${d.oitava} · ${nomeDaNota(estado.base)}–${nomeDaNota(estado.base + 24)} (notas ${estado.base}–${estado.base + 24})`);
   texto('texto-vozes', `8 vozes · ${som.vozes} tocando`);
 
-  // pads
-  const banco = d.banco, notas = mapa.mapa.pads['banco' + banco];
-  texto('rotulo-pads', `Pads · canal ${mapa.mapa.pads.canal} · banco ${banco}`);
+  // pads: nome da peça do kit e nota
+  const banco = d.banco, notas = mapa.mapa.pads['banco' + banco], pecas = KITS[estado.kit].pecas;
+  texto('rotulo-pads', `Pads · canal ${mapa.mapa.pads.canal} · banco ${banco} · kit ${KITS[estado.kit].nome}`);
   for (let i = 0; i < 8; i++) {
     const chave = banco + i, el = padEls[i];
     const aceso = estado.pads.has(chave) || agora - (estado.padsFlash.get(chave) ?? -1e9) < FLASH_PAD;
     el.classList.toggle('aceso', aceso);
     const n = notas[i]; const s = n == null ? '—' : String(n);
     const span = el.querySelector('.nota'); if (span.textContent !== s) span.textContent = s;
+    const nome = el.querySelector('.peca'), sn = pecas[i] ? pecas[i].nome.toUpperCase() : `PAD ${i + 1}`;
+    if (nome.textContent !== sn) nome.textContent = sn;
   }
+  for (let i = 0; i < 8; i++) kitEls[i].classList.toggle('ativo', i === estado.kit);
 
   // knobs: valor girado, ou o guardado do timbre (em cinza)
   const guardados = som.sintetizador ? som.sintetizador.parametros[estado.timbre] : null;
@@ -344,6 +372,45 @@ async function gravarDemo(i, segundos = 5) {
 }
 async function gravarDemos() { const r = []; for (let i = 0; i < TIMBRES.length; i++) r.push(await gravarDemo(i)); return r; }
 
+// padrão de 4 compassos a 120 bpm: [peça, tempo em semicolcheias (0..63), velocidade]
+const PADRAO_KIT = (() => {
+  const ev = [];
+  for (let c = 0; c < 4; c++) {
+    const b = c * 16;
+    ev.push([0, b, 120], [0, b + 8, 110], [1, b + 4, 105], [1, b + 12, 110]);
+    if (c === 1 || c === 3) ev.push([0, b + 10, 90]);
+    for (let s = 0; s < 16; s += 2) ev.push([s === 14 ? 4 : 3, b + s, s % 4 === 0 ? 95 : 70]);
+    if (c === 3) ev.push([2, b + 4, 100], [2, b + 12, 110], [6, b + 6, 90], [6, b + 9, 80], [5, b + 13, 100], [5, b + 14, 110], [5, b + 15, 120]);
+    if (c === 2) ev.push([6, b + 7, 85]);
+  }
+  ev.push([7, 64, 110], [0, 64, 120]);
+  return ev;
+})();
+
+async function gravarDemoKit(i = 0, bpm = 120) {
+  const k = KITS[i]; if (!k) throw new Error('kit ' + i);
+  const taxa = 44100, segundos = 10, off = new OfflineAudioContext(1, taxa * segundos, taxa);
+  const motor = criarMotor(off);
+  motor.bateria.definirKit(i);
+  const semi = 60 / bpm / 4;
+  for (const [peca, t, vel] of PADRAO_KIT) motor.bateria.bater(peca, vel, 0.05 + t * semi);
+  const buffer = await off.startRendering();
+  const wav = paraWav(buffer);
+  const nome = `kit-${k.nome.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.wav`;
+  const r = await fetch(`/gravar?nome=${encodeURIComponent(nome)}`, { method: 'POST', body: wav });
+  let pico = 0; for (const x of buffer.getChannelData(0)) { const a = Math.abs(x); if (a > pico) pico = a; }
+  return { nome, bytes: wav.size, pico: +pico.toFixed(3), resposta: r.status };
+}
+
+/** Renderiza fora do ar para medição: programa(motor) agenda os eventos; devolve as amostras. */
+async function renderizar(segundos, programa) {
+  const taxa = 44100, off = new OfflineAudioContext(1, Math.ceil(taxa * segundos), taxa);
+  const motor = criarMotor(off);
+  programa(motor);
+  const buffer = await off.startRendering();
+  return { amostras: buffer.getChannelData(0), taxa };
+}
+
 /* ---------- arranque ---------- */
 midi.iniciar();
-window.mpk = { injetar: midi.injetar, mapa, deducao, som, estado, nivel: () => som.nivel(), centroide: () => som.centroide(), escolherTimbre, gravarDemo, gravarDemos, soltarTudo, TIMBRES };
+window.mpk = { injetar: midi.injetar, mapa, deducao, som, estado, nivel: () => som.nivel(), centroide: () => som.centroide(), escolherTimbre, escolherKit, gravarDemo, gravarDemos, gravarDemoKit, renderizar, soltarTudo, TIMBRES, KITS };

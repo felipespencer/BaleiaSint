@@ -1,37 +1,23 @@
 // Motor de áudio: mestre, sintetizador nas teclas e (por enquanto) um estalo provisório nos pads.
 // criarSom() liga no AudioContext ao vivo; criarMotor(ctx) monta o mesmo motor num contexto dado (OfflineAudioContext).
 import { criarSintetizador } from './sintetizador.js';
+import { criarBateria } from './bateria.js';
 import { PARAMETROS } from './timbres.js';
 
 export function criarMotor(ctx) {
-  const mestre = ctx.createGain(); mestre.gain.value = 0.8;
+  const mestre = ctx.createGain(); mestre.gain.value = 0.7;
+  // compressor usado como limitador: limiar alto e razão alta para o ganho automático de compensação ficar pequeno
   const compressor = ctx.createDynamicsCompressor();
-  compressor.threshold.value = -12; compressor.ratio.value = 4; compressor.attack.value = 0.003; compressor.release.value = 0.1;
+  compressor.threshold.value = -4; compressor.knee.value = 4; compressor.ratio.value = 10; compressor.attack.value = 0.002; compressor.release.value = 0.1;
+  // limitador suave de segurança: identidade até 0.7, dobra o que passa disso, nunca sai de ±1
+  const limitador = ctx.createWaveShaper();
+  { const n = 4096, c = new Float32Array(n); for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1, a = Math.abs(x); c[i] = Math.sign(x) * (a < 0.7 ? a : 0.7 + 0.3 * Math.tanh((a - 0.7) / 0.3)); } limitador.curve = c; limitador.oversample = '2x'; }
   const analisador = ctx.createAnalyser(); analisador.fftSize = 2048;
-  mestre.connect(compressor); compressor.connect(analisador); analisador.connect(ctx.destination);
+  mestre.connect(compressor); compressor.connect(limitador); limitador.connect(analisador); analisador.connect(ctx.destination);
   const sintetizador = criarSintetizador(ctx, mestre);
-
-  const n = Math.floor(ctx.sampleRate * 0.06);
-  const ruidoBuffer = ctx.createBuffer(1, n, ctx.sampleRate);
-  const d = ruidoBuffer.getChannelData(0);
-  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-
-  function pad(indice, vel, quando = ctx.currentTime) {
-    const vol = (vel / 127) ** 2;
-    const ruido = ctx.createBufferSource(); ruido.buffer = ruidoBuffer;
-    const gr = ctx.createGain();
-    gr.gain.setValueAtTime(vol * 0.5, quando); gr.gain.exponentialRampToValueAtTime(0.0001, quando + 0.06);
-    ruido.connect(gr); gr.connect(mestre); ruido.start(quando); ruido.stop(quando + 0.07);
-    const seno = ctx.createOscillator(); seno.type = 'sine';
-    seno.frequency.setValueAtTime(150 + indice * 20, quando); seno.frequency.exponentialRampToValueAtTime(50, quando + 0.12);
-    const gs = ctx.createGain();
-    gs.gain.setValueAtTime(vol * 0.9, quando); gs.gain.exponentialRampToValueAtTime(0.0001, quando + 0.12);
-    seno.connect(gs); gs.connect(mestre); seno.start(quando); seno.stop(quando + 0.13);
-    ruido.onended = () => { ruido.disconnect(); gr.disconnect(); };
-    seno.onended = () => { seno.disconnect(); gs.disconnect(); };
-  }
-
-  return { ctx, mestre, compressor, analisador, sintetizador, pad };
+  const bateria = criarBateria(ctx, mestre);
+  const pad = (indice, vel, quando = ctx.currentTime) => bateria.bater(indice, vel, quando);
+  return { ctx, mestre, compressor, analisador, sintetizador, bateria, pad };
 }
 
 export function criarSom() {
@@ -80,7 +66,9 @@ export function criarSom() {
     mod: (valor) => s()?.mod(valor / 127),
     knob: (indice, valor) => s()?.definirParametro(PARAMETROS[indice], valor / 127),
     definirTimbre: (i) => s()?.definirTimbre(i) ?? false,
+    definirKit: (i) => motor?.bateria.definirKit(i) ?? false,
     get sintetizador() { return s(); },
+    get bateria() { return motor?.bateria; },
     get timbre() { return s()?.timbre ?? 0; },
     get ligado() { return !!motor && motor.ctx.state === 'running'; },
     get vozes() { return s()?.vozes ?? 0; },

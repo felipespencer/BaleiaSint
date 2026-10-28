@@ -114,6 +114,13 @@ conferir('Baixo Moog é mono', TIMBRES[0].mono, true);
 conferir('8 timbres na faixa', TIMBRES.length, 8);
 conferir('Lead 303 é mono com glide', [TIMBRES[4].nome, TIMBRES[4].mono, TIMBRES[4].glide > 0], ['Lead 303', true, true]);
 
+/* ---- kits.js ---- */
+const { KITS, validarKit } = await import('../kits.js');
+conferir('kits com nomes únicos', new Set(KITS.map((k) => k.nome)).size, KITS.length);
+for (const k of KITS) conferir(`kit válido: ${k.nome}`, validarKit(k), []);
+conferir('kit inválido é pego', validarKit({ nome: 'x', pecas: [] }).length > 0, true);
+conferir('808 tem choke no chimbal fechado', KITS[0].pecas[3].choke && KITS[0].pecas[3].grupo === KITS[0].pecas[4].grupo, true);
+
 /* ---- resultado ---- */
 if (falhas.length) {
   console.log(`REPROVADO: ${falhas.length} de ${total} conferências falharam\n`);

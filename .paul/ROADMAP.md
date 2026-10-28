@@ -73,7 +73,7 @@ provar o caminho MIDI → tela → áudio.
 - Knobs em foco na bateria: afinação, decaimento, tom, volume por peça
 
 **Planos:**
-- [ ] 03-01: Kit 808
+- [x] 03-01: Kit 808 (2026-10-28)
 - [ ] 03-02: Kit 909 e knobs da bateria
 
 ### Fase 4: Acabamento
