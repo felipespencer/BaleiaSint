@@ -15,20 +15,18 @@ status = "in_progress"
 phases = 7
 
 [phase]
-number = 5
-name = "Estilos: forró, cumbia e samba"
+number = 7
+name = "Instrumento: sampler, CRAFT e osciladores"
 status = "in_progress"
-plans_completed = 1
+plans_completed = 2
 
 [loop]
-position = "APPLY"
-plan = "07-02"
-plan_path = "phases/07-instrumento/07-02-PLAN.md"
+position = "IDLE"
 
 [satellite]
 groom = true
 
 [stats]
-total_plans = 7
+total_plans = 9
 total_phases = 7
-last_activity = "2026-11-02T20:10:00-03:00"
+last_activity = "2026-11-02T20:30:00-03:00"

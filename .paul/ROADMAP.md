@@ -127,8 +127,8 @@ timbre com qualquer kit, e um kit próprio escolhendo a peça de cada pad.
 **Pesquisa:** o método de fusão do CRAFT se decide no 07-02; o vídeo só mostra que ele funde dois sons
 
 **Planos:**
-- [ ] 07-01: Tela da maquete e sampler tocável na MPK
-- [ ] 07-02: CRAFT, CHAOS, MOD e biblioteca ONESHOTS
+- [x] 07-01: Tela da maquete e sampler tocável na MPK (2026-11-02)
+- [x] 07-02: CRAFT, CHAOS, MOD e biblioteca ONESHOTS (2026-11-02)
 - [ ] 07-03: Três osciladores com terrenos 3D, FM e SAMPLE↔SYNTH
 - [ ] 07-04: Chop nos pads, aba INST e os 6 blocos de efeito
 - [ ] 07-05: ARP de 16 passos, CHORD, presets, EQ, TAPE e STRETCH
