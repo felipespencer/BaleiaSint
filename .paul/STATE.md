@@ -58,6 +58,8 @@ PLAN ──▶ APPLY ──▶ UNIFY
 - 2026-11-02: Fase 6 (Games) aplicada depois do último registro deste arquivo: 06-01 commitado em 91447d8, sem WAVs e sem a escuta
 - 2026-11-02: CRAFT é fusão espectral de A para B, afinada, com ROOT automático; MOD usa o som carregado como A; STRETCH foi para o 07-05 (detalhes em 07-02-SUMMARY)
 
+- 2026-11-02: depois do "aprovado", ele disse "o teclado nao ta ligado". No Chrome dele a biblioteca estava vazia: as teclas tocavam Pad Juno (sintetizador, 1 voz, nível 0,034), e o painel e o CRAFT não tinham som nenhum. O instrumento passou a criar 8 sons de partida a partir do banco de games no primeiro uso. Correção posterior ao fechamento do 07-01 e do 07-02, e a primeira aprovação veio antes de ele ter ouvido um som no sampler; ele aprovou de novo depois da correção
+
 ### Medições
 - Controladora: Akai MPK mini 3 (USB VID 09E8, PID 0049), porta "MPK mini 3"
 - Teclas ch1 48–72; pads banco A ch10 [45,47,48,50,52,53,55,57]; knobs CC 70–77; joystick X = pitch bend, Y = CC 1

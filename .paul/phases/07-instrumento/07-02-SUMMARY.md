@@ -51,6 +51,10 @@ Selftest: 180 conferências, zero falhas. 8 s de som forjam em 347 ms, com a mai
 | Fim do som | Quando B acaba antes de A, resta A em nível baixo, com queda visível na onda |
 | Nomes | Forjar um forjado encadeia nomes, como "serra + tom + serra + tom" |
 
+## Correção depois do fechamento
+
+Depois do primeiro "aprovado", Felipe disse "o teclado nao ta ligado". A biblioteca dele estava vazia: as teclas tocavam Pad Juno, e o painel e o CRAFT não tinham som. O instrumento passou a criar 8 sons de partida a partir do banco de games no primeiro uso, e os ajustes salvos voltaram ao padrão nesse momento. Ele aprovou de novo depois da correção. Selftest: 183 conferências, zero falhas.
+
 ## Próximo
 
 07-03: três osciladores com terrenos 3D, FM e o lado SYNTH da mistura.

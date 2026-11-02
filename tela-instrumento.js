@@ -1,6 +1,8 @@
 // Tela do instrumento: a maquete aprovada, ligada ao sampler. Só o que funciona fica aceso; o resto diz "em breve".
-import { CHAVE_INSTRUMENTO, MAPA_K, deKnob, nomeNota, paraKnob, picosDaOnda, processarCanais, textoDe, validarInstrumento } from './sampler-calculos.js';
+import { CHAVE_INSTRUMENTO, MAPA_K, aparar, deKnob, nomeNota, paraKnob, picosDaOnda, processarCanais, textoDe, validarInstrumento } from './sampler-calculos.js';
 import { apagar, guardarForjado, importar, ler, listar } from './biblioteca.js';
+import { criarMotor } from './som.js';
+import { BANCOS, TIMBRES } from './timbres.js';
 import { escolherPar, forjar, nomeForjado, paraMono, paraWav, sorteador } from './forja.js';
 
 const BREVE = 'disabled title="em breve"';
@@ -256,7 +258,11 @@ export function ligarInstrumento({ $, midi, mapa, deducao, estado, som, marcar }
         if (!armado) { x.textContent = 'CERTEZA?'; x.classList.add('ve'); armado = setTimeout(() => { armado = null; x.textContent = 'APAGAR'; x.classList.remove('ve'); }, 3000); return; }
         clearTimeout(armado);
         await apagar(s.id);
-        if (som_ && som_.id === s.id) tirarSom();
+        if (som_ && som_.id === s.id) {
+          const resto = await listar();
+          const proximo = resto.length ? await ler(resto[0].id) : null;
+          if (proximo) aplicarSom(proximo); else tirarSom();
+        }
         pintarLista();
       });
       linha.append(abre, x); lista.append(linha);
@@ -387,7 +393,7 @@ export function ligarInstrumento({ $, midi, mapa, deducao, estado, som, marcar }
     $('i-root').textContent = nomeNota(v.root);
     $('i-envcurva').setAttribute('points', curvaEnv());
     $('i-filtrocurva').setAttribute('points', curvaFiltro());
-    $('i-nome').textContent = som_ ? som_.nome : 'nenhum som';
+    $('i-nome').textContent = som_ ? som_.nome : forjando ? 'preparando sons…' : 'nenhum som';
     $('i-nome').title = som_ ? som_.nome : '';
     $('i-taxa').textContent = som_ && som_.taxa ? `${(som_.taxa / 1000).toFixed(1).replace('.0', '')}K` : '';
     $('i-dur').textContent = som_ ? `${som_.buffer.duration.toFixed(2).replace('.', ',')} S` : '';
@@ -425,11 +431,44 @@ export function ligarInstrumento({ $, midi, mapa, deducao, estado, som, marcar }
   $('ver-controladora').addEventListener('click', () => abrir(false));
 
   /* ---------- arranque ---------- */
-  if (v.somId) {
-    ler(v.somId).then((s) => { if (s) aplicarSom(s); else { v.somId = null; salvar(); } })
-      .catch((e) => mostrarErro(`não consegui abrir o som guardado: ${e.message}`));
+  /** Sons de partida: o banco de games renderizado aqui mesmo, para o instrumento nunca abrir mudo. */
+  const TAXA_PARTIDA = 48000, NOTA_PARTIDA = 60;
+  async function semear() {
+    const banco = BANCOS[BANCOS.length - 1];
+    let primeiro = null;
+    for (let i = banco.de; i < TIMBRES.length; i++) {
+      const off = new OfflineAudioContext(1, TAXA_PARTIDA * 4, TAXA_PARTIDA), motor = criarMotor(off);
+      motor.sintetizador.definirTimbre(i);
+      motor.sintetizador.tocar(NOTA_PARTIDA, 100, 0.005);
+      motor.sintetizador.soltar(NOTA_PARTIDA, 2);
+      const b = await off.startRendering();
+      const salvo = await guardarForjado(TIMBRES[i].nome, paraWav(aparar(b.getChannelData(0), TAXA_PARTIDA), TAXA_PARTIDA), NOTA_PARTIDA, null);
+      primeiro = primeiro || salvo;
+    }
+    return primeiro;
+  }
+  async function iniciarBiblioteca() {
+    forjando = true; sujo = true; marcar();
+    try {
+      let sons = await listar(), inicial = null;
+      if (!sons.length && !v.semeado) {
+        // sem som nenhum, o que se mexeu no painel nunca soou: começa dos valores de fábrica
+        const { aberto } = v;
+        Object.assign(v, validarInstrumento(null), { aberto });
+        som.sampler?.definirTudo(v);
+        inicial = await semear();
+        sons = await listar();
+      }
+      v.semeado = true; salvar();
+      if (!inicial && v.somId) inicial = await ler(v.somId);
+      if (!inicial && sons.length) inicial = await ler(sons[0].id);
+      if (inicial) aplicarSom(inicial);
+      else { v.somId = null; salvar(); }
+    } catch (e) { mostrarErro(`não consegui abrir os sons: ${e.message}`); }
+    finally { forjando = false; sujo = true; marcar(); }
   }
   abrir(v.aberto);
+  iniciarBiblioteca();
 
   return {
     pintar,

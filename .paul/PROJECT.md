@@ -78,7 +78,7 @@ Nada ainda.
 - Chrome no Windows: Web MIDI e Web Audio; o som só começa depois de um clique (política do navegador)
 - HTML + JS puro, sem build e sem dependência npm; só o Node para servir a página em localhost
 - Latência: AudioContext com latencyHint "interactive"; medir e mostrar na tela
-- Os sons são sintetizados em Web Audio (código próprio). io-808 e Driftbox (MIT) servem de referência das receitas, não de dependência. Os sons que o Felipe importa no instrumento são a exceção (decisão de 2026-11-02); o programa não traz sample nenhum
+- Os sons são sintetizados em Web Audio (código próprio). io-808 e Driftbox (MIT) servem de referência das receitas, não de dependência. Os sons que o Felipe importa no instrumento são a exceção (decisão de 2026-11-02); o programa não traz sample de terceiros, e os sons de partida são os timbres de games renderizados no primeiro uso
 
 ### De negócio
 - Software livre, interface em português, como os outros projetos do Felipe

@@ -45,7 +45,7 @@ export const textoDe = (chave, x) => CONTROLES[chave].texto(x);
 
 /** Padrões do instrumento: controles contínuos + chaves + qual som está carregado. */
 export function padraoInstrumento() {
-  const r = { aberto: true, mod: false, somId: null, oct: 0, root: 60, loop: false, reverso: false, norm: false, filtro: 'LP' };
+  const r = { aberto: true, mod: false, semeado: false, somId: null, oct: 0, root: 60, loop: false, reverso: false, norm: false, filtro: 'LP' };
   for (const [k, c] of Object.entries(CONTROLES)) r[k] = c.padrao;
   return r;
 }
@@ -57,7 +57,7 @@ export function validarInstrumento(o) {
   for (const [k, c] of Object.entries(CONTROLES)) {
     if (typeof o[k] === 'number' && Number.isFinite(o[k]) && o[k] >= c.min && o[k] <= c.max) r[k] = o[k];
   }
-  for (const k of ['aberto', 'mod', 'loop', 'reverso', 'norm']) if (typeof o[k] === 'boolean') r[k] = o[k];
+  for (const k of ['aberto', 'mod', 'semeado', 'loop', 'reverso', 'norm']) if (typeof o[k] === 'boolean') r[k] = o[k];
   if (Number.isInteger(o.oct) && o.oct >= -3 && o.oct <= 3) r.oct = o.oct;
   if (Number.isInteger(o.root) && o.root >= 0 && o.root <= 127) r.root = o.root;
   if (FILTROS.includes(o.filtro)) r.filtro = o.filtro;
@@ -85,6 +85,17 @@ export function processarCanais(canais, { reverso = false, norm = false } = {}) 
     for (let i = 0; i < c.length; i++) s[i] = c[reverso ? c.length - 1 - i : i] * g;
     return s;
   });
+}
+
+/** Corta o silêncio do fim e normaliza em −1 dBFS: é como um timbre renderizado vira som de partida. */
+export function aparar(c, taxa) {
+  const g = ganhoNormalizar([c]);
+  let fim = c.length;
+  while (fim > 0 && Math.abs(c[fim - 1]) * g < 10 ** (-60 / 20)) fim--;
+  fim = Math.min(c.length, fim + Math.floor(taxa * 0.01));
+  const s = new Float32Array(fim);
+  for (let i = 0; i < fim; i++) s[i] = c[i] * g;
+  return s;
 }
 
 /** Mínimo e máximo de cada uma das n fatias: é o que a tela desenha. */

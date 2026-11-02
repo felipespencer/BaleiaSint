@@ -45,12 +45,12 @@ export async function importar(nome, bytes) {
   return { id, nome, taxa, buffer, root: null, forjado: false };
 }
 
-/** Guarda um som saído da forja, com a nota em que ele sai na altura original. */
+/** Guarda um som gerado aqui, com a nota em que ele sai na altura original. Com pais, é um forjado; sem, um som de partida. */
 export async function guardarForjado(nome, bytes, root, pais) {
   const buffer = await decodificar(bytes);
   const taxa = lerTaxa(bytes);
-  const id = await pedido('readwrite', (l) => l.add({ nome, bytes, taxa, dur: buffer.duration, criado: Date.now(), forjado: true, root, pais }));
-  return { id, nome, taxa, buffer, root, forjado: true };
+  const id = await pedido('readwrite', (l) => l.add({ nome, bytes, taxa, dur: buffer.duration, criado: Date.now(), forjado: !!pais, root, pais }));
+  return { id, nome, taxa, buffer, root, forjado: !!pais };
 }
 
 /** Todos os sons, sem os bytes, do mais novo para o mais antigo. */

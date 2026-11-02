@@ -4,7 +4,7 @@ import { decodificar, nomeDaNota } from '../mensagens.js';
 import { criarMapa, PADRAO } from '../mapa.js';
 import { criarDeducao } from '../deducao.js';
 import { forjar, estimarAltura, midiDe, escolherPar, nomeForjado, paraWav, sorteador, fft } from '../forja.js';
-import { taxaDaNota, processarCanais, ganhoNormalizar, picosDaOnda, CONTROLES, MAPA_K, deKnob, paraKnob, validarInstrumento, padraoInstrumento, nomeNota, lerTaxa } from '../sampler-calculos.js';
+import { taxaDaNota, processarCanais, ganhoNormalizar, picosDaOnda, CONTROLES, MAPA_K, deKnob, paraKnob, validarInstrumento, padraoInstrumento, nomeNota, lerTaxa, aparar } from '../sampler-calculos.js';
 
 const falhas = [];
 let total = 0;
@@ -189,6 +189,10 @@ apagar(arm2); conferir('apagar limpa', carregar(arm2), null);
   const p = validarInstrumento({ ataque: 99, sustain: 0.5, loop: 'sim', filtro: 'XX', root: 200, oct: 9, somId: -3, reverso: true });
   conferir('lixo do instrumento vira padrão', [p.ataque, p.sustain, p.loop, p.filtro, p.root, p.oct, p.somId, p.reverso], [0.005, 0.5, false, 'LP', 60, 0, null, true]);
   conferir('validar aceita nada', validarInstrumento(null), padraoInstrumento());
+  const ap = aparar(Float32Array.from({ length: 48000 }, (_, i) => (i < 24000 ? 0.1 : 0)), 48000);
+  conferir('som de partida: corta o fim mudo', ap.length, 24000 + 480);
+  conferir('som de partida: normaliza', perto(ap[0], 10 ** (-1 / 20), 1e-5), true);
+  conferir('semeado é guardado', [validarInstrumento({ semeado: true }).semeado, padraoInstrumento().semeado], [true, false]);
   conferir('nome da nota', [nomeNota(60), nomeNota(48), nomeNota(61)], ['C4', 'C3', 'C#4']);
   // cabeçalhos mínimos de cada formato
   const wav = new Uint8Array(44); wav.set([...'RIFF'].map((x) => x.charCodeAt(0)), 0); wav.set([...'WAVEfmt '].map((x) => x.charCodeAt(0)), 8);

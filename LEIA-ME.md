@@ -19,11 +19,11 @@ NOTE REPEAT). O visor da tela espelha o OLED.
 
 ## Instrumento
 
-O botão **Instrumento**, no alto da página, abre a tela do sampler. Clique em **IMPORT** ou arraste um arquivo WAV, MP3, OGG ou FLAC de até 30 s: a forma de onda aparece e o som passa a tocar nas teclas. O programa não traz nenhum sample; os sons são os seus.
+O botão **Instrumento**, no alto da página, abre a tela do sampler. Na primeira vez ela já vem com 8 sons de partida, gerados na hora a partir dos timbres de games do próprio programa, e o CRAFT já tem o que fundir. Para usar os seus, clique em **IMPORT** ou arraste um arquivo WAV, MP3, OGG ou FLAC de até 30 s. O programa não traz nenhum sample de terceiros.
 
 Com essa tela aberta:
 
-- As teclas e o joystick mandam no sampler; os pads continuam tocando o kit atual. Sem som importado, as teclas tocam o timbre atual.
+- As teclas e o joystick mandam no sampler; os pads continuam tocando o kit atual. Se você apagar todos os sons, as teclas voltam a tocar o timbre atual.
 - K1 a K8 são ATTACK, DECAY, SUSTAIN, RELEASE, CUTOFF, DRIVE, DELAY e REVERB. Na tela, os knobs giram arrastando na vertical, com a rodinha ou com as setas; duplo clique volta ao padrão.
 - ROOT é a nota em que o som toca na altura original. OCT e PITCH deslocam tudo.
 
