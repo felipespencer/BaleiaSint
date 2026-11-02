@@ -2,7 +2,7 @@
 // Cada peça tem um tipo de síntese e os números da receita; "ajustes" (afinacao, decaimento, tom, nivel)
 // são multiplicadores que os knobs mexem na Fase 3.2.
 
-export const TIPOS_PECA = ['bumbo', 'caixa', 'palmas', 'chimbal', 'tom', 'cowbell', 'prato', 'ride', 'crash', 'membrana', 'metal', 'chocalho'];
+export const TIPOS_PECA = ['bumbo', 'caixa', 'palmas', 'chimbal', 'tom', 'cowbell', 'prato', 'ride', 'crash', 'membrana', 'metal', 'chocalho', 'raspador'];
 
 export const KITS = [
   {
@@ -47,6 +47,20 @@ export const KITS = [
       { nome: 'Ganzá', tipo: 'chocalho', bp: 5000, q: 1.5, ataque: 0.012, decaimento: 0.11, duplo: 0.055, nivel: 0.6 },
     ],
   },
+  {
+    nome: 'Cumbia',
+    descricao: 'conjunto de cumbia: tambora e aro, llamador, alegre aberto e tapado, guacharaca, maracón e campana',
+    pecas: [
+      { nome: 'Tambora', tipo: 'membrana', freqIni: 125, freqFim: 72, queda: 0.05, decaimento: 0.38, pele: 0.28, clique: 0.2, saturacao: true, nivel: 1 },
+      { nome: 'Aro', tipo: 'membrana', freqIni: 1100, freqFim: 780, queda: 0.008, decaimento: 0.035, clique: 1, cliqueHp: 3000, saturacao: true, nivel: 1 },
+      { nome: 'Llamador', tipo: 'membrana', freqIni: 300, freqFim: 205, queda: 0.025, decaimento: 0.13, pele: 0.4, clique: 0.35, saturacao: true, nivel: 0.8 },
+      { nome: 'Alegre A', tipo: 'membrana', freqIni: 420, freqFim: 275, queda: 0.03, decaimento: 0.3, pele: 0.35, clique: 0.3, grupo: 'alegre', saturacao: true, nivel: 0.85 },
+      { nome: 'Alegre T', tipo: 'membrana', freqIni: 560, freqFim: 340, queda: 0.012, decaimento: 0.06, pele: 0.6, clique: 0.75, cliqueHp: 2200, grupo: 'alegre', choke: true, saturacao: true, nivel: 1 },
+      { nome: 'Guacharaca', tipo: 'raspador', bp: 3400, q: 2.5, dentes: 9, duracao: 0.16, nivel: 0.7 },
+      { nome: 'Maracón', tipo: 'chocalho', bp: 3800, q: 1.1, ataque: 0.014, decaimento: 0.16, nivel: 0.6 },
+      { nome: 'Campana', tipo: 'metal', freq: 1040, parciais: [1, 1.48, 2.6], decaimento: 0.28, brilho: 2400, nivel: 0.65 },
+    ],
+  },
 ];
 
 // metal do 909: razões um pouco diferentes, mais "ruidoso"
@@ -74,6 +88,7 @@ export function validarKit(kit) {
       if (!(p.freq >= 50 && p.freq <= 8000)) erros.push(`${kit.nome}/${p.nome}: freq 50..8000`);
       if (!(p.decaimento > 0)) erros.push(`${kit.nome}/${p.nome}: metal precisa de decaimento`);
     }
+    if (p.tipo === 'raspador' && !(p.dentes >= 2 && p.duracao > 0 && p.bp > 20)) erros.push(`${kit.nome}/${p.nome}: raspador precisa de dentes, duracao e bp`);
     if (p.tipo === 'chocalho' && !(p.decaimento > 0 && p.bp > 20)) erros.push(`${kit.nome}/${p.nome}: chocalho precisa de decaimento e bp`);
   }
   return erros;

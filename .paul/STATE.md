@@ -18,9 +18,9 @@ controles da controladora.
 
 Marco: v0.1 Tocar
 Fase: 5 de 5 (Estilos: forró, cumbia e samba) — Aplicando
-Plano: 05-01 (Forró) — Tarefas 1, 2 e 3 feitas; no checkpoint final (Felipe toca e ouve)
-Status: APPLY no checkpoint human-verify. Sanfona e Pífano no banco 2, kit Forró na casa 3, motores com ruído/altura e membrana/metal/chocalho. Selftest 95 APROVADO. Não commitado ainda (fica para o UNIFY)
-Última atividade: 2026-10-29 — sessão fechada no checkpoint do 05-01 (Felipe ainda não aprovou nem listou ajustes). Joystick da MPK regravado de novo nos 8 slots + RAM depois de um update de firmware (que zera os programas pra fábrica); MPK deixada no programa 8 (MinorPads). Felipe instalou o MPK mini MK3 Program Editor da Akai: ao reabrir, reler os 8 programas e conferir o joystick (0x21=2, 0x22=2, 0x23=1). Tudo da Fase 5 segue não commitado.
+Plano: 05-02 (Cumbia) — Tarefas 1, 2 e 3 feitas; no checkpoint final (Felipe toca e ouve). 05-01 (Forró) fechado, commit 2f39a2c
+Status: APPLY no checkpoint human-verify. Quatro timbres (índices 10–13), kit Cumbia (índice 3), tipo raspador. Selftest 104 APROVADO. Commitado a pedido dele ("salva e fecha"), SEM a escuta: o checkpoint continua aberto, sem SUMMARY
+Última atividade: 2026-11-02 — 05-02 aplicado. Ressalva de nível: Aro −17,1 dB e Alegre T −15,5 dB ficam abaixo da faixa −14 a −1 do AC-2, com nivel já em 1 (são batidas curtas; no kit Forró Bacalhau dá −20,4). Guacharaca: 7 subidas de 9 dentes no envelope RMS de 4 ms
 
 Progresso:
 - Marco: [████████░░] 80% (Fase 5 nova)
@@ -28,13 +28,13 @@ Progresso:
 - Fase 2: [██████████] 100% ✓
 - Fase 3: [██████████] 100% ✓
 - Fase 4: [██████████] 100% ✓
-- Fase 5: [██░░░░░░░░] 20% (05-01 no checkpoint)
+- Fase 5: [████░░░░░░] 40% (05-01 fechado; 05-02 no checkpoint)
 
 ## Posição no ciclo
 
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ✓        ◐        ○     [05-01 no checkpoint human-verify]
+  ✓        ◐        ○     [05-02 no checkpoint human-verify]
 ```
 
 ## Contexto acumulado
@@ -79,12 +79,12 @@ Nenhum.
 
 ## Continuidade
 
-Última sessão: 2026-10-28 (noite)
-Parou em: APPLY do 05-01 no checkpoint final. Tarefas 1–3 feitas e verificadas (selftest 95, medições fora do ar, injeção, recarga); demos em demos/
-Próxima ação: Felipe toca Sanfona/Pífano e o kit Forró e diz o que ajustar; com "aprovado", /paul:unify 05-01 (commit) e
-  planejar o 05-02 (Cumbia); a escuta dos 8 clássicos continua pendente
+Última sessão: 2026-11-02
+Parou em: APPLY do 05-02 no checkpoint final; demos em demos/ (11 a 14 e kit-cumbia)
+Próxima ação: Felipe toca os 4 timbres e o kit Cumbia e diz o que ajustar; com "aprovado", /paul:unify 05-02 e
+  planejar o 05-03 (Samba); a escuta dos 8 clássicos e de Sanfona, Pífano e kit Forró continua pendente
 Como abrir: node servir.mjs → http://localhost:9346 e "Ligar som" (o Chrome pergunta a permissão de MIDI no clique)
-Arquivo de retomada: .paul/phases/05-estilos/05-01-PLAN.md
+Arquivo de retomada: .paul/phases/05-estilos/05-02-PLAN.md
 
 ---
 *STATE.md — atualizado a cada ação significativa*

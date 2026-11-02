@@ -1,7 +1,7 @@
 # MPK mini
 
 Instrumento para a Akai MPK mini 3: uma página no Chrome que recebe a controladora por Web MIDI e toca por Web Audio.
-Teclas com 8 sintetizadores clássicos, pads com kits 808 e 909, tudo sintetizado, sem samples, sem instalar nada
+Teclas com 8 sintetizadores clássicos e 6 de forró e cumbia, pads com kits 808, 909, Forró e Cumbia, tudo sintetizado, sem samples, sem instalar nada
 além do Node.
 
 ## Abrir

@@ -3,7 +3,7 @@ import { KITS, METAL_808, METAL_909 } from './kits.js';
 
 const MIN = 0.0001;
 // compensação de nível por tipo: as peças metálicas e de ruído saem muito mais baixas dos filtros
-const COMPENSACAO = { bumbo: 1, tom: 1, caixa: 14, palmas: 9, chimbal: 30, prato: 6, ride: 6, crash: 6, cowbell: 7, membrana: 1, metal: 2.5, chocalho: 4.5 };
+const COMPENSACAO = { bumbo: 1, tom: 1, caixa: 14, palmas: 9, chimbal: 30, prato: 6, ride: 6, crash: 6, cowbell: 7, membrana: 1, metal: 2.5, chocalho: 4.5, raspador: 4.5 };
 
 export function criarBateria(ctx, destino, kits = KITS) {
   let kitAtual = 0;
@@ -182,6 +182,20 @@ export function criarBateria(ctx, destino, kits = KITS) {
           const t2 = quando + duplo;
           ganho.gain.setTargetAtTime(amp * 0.6, t2, 0.004);
           ganho.gain.setTargetAtTime(MIN, t2 + 0.012, dec(p.decaimento) / 4);
+        }
+        break;
+      }
+      // raspador (guacharaca): ruído em banda que pulsa a cada dente; a afinação muda a velocidade da raspada
+      case 'raspador': {
+        const total = dec(p.duracao) / afin, passo = total / p.dentes;
+        dur = total + 0.1;
+        const r = ruido(quando, dur), fb = filtro('bandpass', p.bp * (0.6 + 0.8 * aj.tom), p.q || 2);
+        r.connect(fb); fb.connect(ganho); fontes.push(r); nos.push(fb);
+        ganho.gain.setValueAtTime(MIN, quando);
+        for (let k = 0; k < p.dentes; k++) {
+          const t = quando + k * passo, forca = amp * (0.65 + 0.35 * (k + 1) / p.dentes);
+          ganho.gain.linearRampToValueAtTime(forca, t + passo * 0.25);
+          ganho.gain.linearRampToValueAtTime(MIN, t + passo * 0.95);
         }
         break;
       }

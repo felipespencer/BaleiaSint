@@ -112,9 +112,10 @@ conferir('parâmetros iniciais têm as 8 chaves', Object.keys(parametrosIniciais
 conferir('escala do corte ida e volta', Math.round(paraReal('corte', deReal('corte', 1200))), 1200);
 conferir('escala do ataque ida e volta', +paraReal('ataque', deReal('ataque', 0.5)).toFixed(3), 0.5);
 conferir('Baixo Moog é mono', TIMBRES[0].mono, true);
-conferir('10 timbres em 2 bancos', [TIMBRES.length, BANCOS.length, BANCOS[1].de], [10, 2, 8]);
+conferir('14 timbres em 2 bancos', [TIMBRES.length, BANCOS.length, BANCOS[1].de], [14, 2, 8]);
 conferir('cada banco tem até 8 casas', BANCOS.every((b, k) => (BANCOS[k + 1]?.de ?? TIMBRES.length) - b.de <= 8), true);
 conferir('Sanfona e Pífano no banco 2', [TIMBRES[8].nome, TIMBRES[9].nome], ['Sanfona', 'Pífano']);
+conferir('cumbia no banco 2', TIMBRES.slice(10, 14).map((t) => t.nome), ['Acordeón vallenato', 'Gaita colombiana', 'Guitarra chicha', 'Órgão sonidero']);
 conferir('Pífano é mono, com sopro e scoop', [TIMBRES[9].mono, TIMBRES[9].ruido?.filtro, TIMBRES[9].envTom?.inicio < 0], [true, 'bandpass', true]);
 conferir('ruído fora de faixa é pego', validar({ ...TIMBRES[7], nome: 'x', ruido: { filtro: 'notch', freq: 5, nivel: 2, env: { a: 0, d: 0, s: 0, r: 0 } }, envTom: { inicio: -40, tempo: 0 } }).length, 4);
 conferir('ruído e envTom válidos passam', validar({ ...TIMBRES[7], nome: 'y', ruido: { filtro: 'bandpass', freq: 1000, q: 2, acompanhaTeclado: 1, nivel: 0.3, env: { a: 0.01, d: 0.1, s: 0.5, r: 0.1 } }, envTom: { inicio: -40, tempo: 0.07 } }), []);
@@ -126,7 +127,9 @@ conferir('kits com nomes únicos', new Set(KITS.map((k) => k.nome)).size, KITS.l
 for (const k of KITS) conferir(`kit válido: ${k.nome}`, validarKit(k), []);
 conferir('kit inválido é pego', validarKit({ nome: 'x', pecas: [] }).length > 0, true);
 conferir('808 tem choke no chimbal fechado', KITS[0].pecas[3].choke && KITS[0].pecas[3].grupo === KITS[0].pecas[4].grupo, true);
-conferir('3 kits: 808, 909 e Forró', KITS.map((k) => k.nome), ['808', '909', 'Forró']);
+conferir('4 kits: 808, 909, Forró e Cumbia', KITS.map((k) => k.nome), ['808', '909', 'Forró', 'Cumbia']);
+conferir('Cumbia: guacharaca é raspador e o alegre tapado cala o aberto', [KITS[3].pecas[5].tipo, KITS[3].pecas[4].choke, KITS[3].pecas[4].grupo === KITS[3].pecas[3].grupo], ['raspador', true, true]);
+conferir('raspador inválido é pego', validarKit({ nome: 'r', pecas: Array.from({ length: 8 }, (_, i) => ({ nome: 'p' + i, tipo: 'raspador', bp: 10, dentes: 1, duracao: 0, nivel: 1 })) }).length, 8);
 conferir('Forró: 8 peças com os tipos novos', KITS[2].pecas.map((p) => p.tipo), ['membrana', 'membrana', 'metal', 'metal', 'membrana', 'chocalho', 'metal', 'chocalho']);
 conferir('triângulo fechado cala o aberto', KITS[2].pecas[3].choke && KITS[2].pecas[3].grupo === KITS[2].pecas[2].grupo, true);
 conferir('tipos novos fora de faixa são pegos', validarKit({ nome: 't', pecas: [
@@ -153,7 +156,7 @@ const b2 = validarEstado({ timbre: 9, kit: 2 }, TIMBRES.length, KITS.length);
 const armazem2 = { dados: {}, getItem(k) { return this.dados[k] ?? null; }, setItem(k, v) { this.dados[k] = v; } };
 guardar(armazem2, { timbre: 9, kit: 2 }, TIMBRES.length, KITS.length);
 conferir('guardar com 10 timbres e 3 kits não zera o banco 2', (() => { const v = carregar(armazem2, TIMBRES.length, KITS.length); return [v.timbre, v.kit]; })(), [9, 2]);
-conferir('timbre do banco 2 e kit 3 voltam', [b2.timbre, b2.kit, b2.parametros.length, b2.ajustes.length], [9, 2, 10, 3]);
+conferir('timbre do banco 2 e kit 3 voltam', [b2.timbre, b2.kit, b2.parametros.length, b2.ajustes.length], [9, 2, 14, 4]);
 arm2.setItem('mpk.estado', '{nao e json'); conferir('json quebrado → null', carregar(arm2), null);
 apagar(arm2); conferir('apagar limpa', carregar(arm2), null);
 

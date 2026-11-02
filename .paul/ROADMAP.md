@@ -113,7 +113,7 @@ timbre com qualquer kit, e um kit próprio escolhendo a peça de cada pad.
 - LEIA-ME e selftest atualizados; demo WAV por instrumento e por estilo
 
 **Planos:**
-- [ ] 05-01: Forró — motores (ruído, altura; membrana, metal, chocalho), Sanfona, Pífano, kit Forró, banco 2 na tela
+- [x] 05-01: Forró — motores (ruído, altura; membrana, metal, chocalho), Sanfona, Pífano, kit Forró, banco 2 na tela
 - [ ] 05-02: Cumbia — Acordeón vallenato, Gaita, Guitarra chicha, Órgão sonidero, kit Cumbia (raspador)
 - [ ] 05-03: Samba — Cavaquinho, Violão de 7, kit Samba (fricção da cuíca)
 - [ ] 05-04: Estilos na tela, kit montado pad a pad, LEIA-ME

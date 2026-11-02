@@ -428,6 +428,10 @@ const FRASES = {
   'Brass': [[55, 0, .4, 110], [55, .5, .4, 100], [60, 1, .9, 120], [59, 2, .4, 100], [60, 2.5, .4, 105], [62, 3, 1.5, 120], [50, 3, 1.5, 110], [55, 3, 1.5, 100]],
   'Pluck': [[60, 0, .3, 100], [64, .2, .3, 90], [67, .4, .3, 110], [72, .6, .3, 95], [67, .8, .3, 85], [64, 1, .3, 100], [60, 1.2, .3, 90], [62, 1.5, .3, 105], [65, 1.7, .3, 95], [69, 1.9, .3, 110], [74, 2.1, .3, 100], [69, 2.3, .3, 90], [65, 2.5, .3, 95], [62, 2.7, .3, 85], [60, 3.1, 1.5, 120], [64, 3.1, 1.5, 110], [67, 3.1, 1.5, 115]],
   // baião em Lá menor: melodia e, no fim, o acorde com baixo
+  'Acordeón vallenato': [[64, 0, .18, 110], [67, .2, .18, 100], [69, .4, .18, 105], [71, .6, .35, 115], [69, 1, .18, 100], [67, 1.2, .18, 100], [64, 1.4, .35, 110], [62, 1.8, .18, 100], [60, 2, .5, 105]],
+  'Gaita colombiana': [[57, 0, .6, 100], [60, .7, .3, 95], [62, 1.05, .6, 105], [60, 1.7, .3, 95], [57, 2.05, .9, 100]],
+  'Guitarra chicha': [[64, 0, .15, 110], [64, .2, .15, 90], [67, .4, .15, 105], [69, .6, .3, 115], [67, 1, .15, 95], [64, 1.2, .15, 100], [62, 1.4, .3, 110], [60, 1.8, .6, 100]],
+  'Órgão sonidero': [[57, 0, .3, 100], [60, 0, .3, 100], [64, 0, .3, 100], [59, .5, .3, 100], [62, .5, .3, 100], [65, .5, .3, 100], [60, 1, .8, 100], [64, 1, .8, 100], [67, 1, .8, 100]],
   'Sanfona': [[57, 0, .35, 100], [60, .4, .2, 90], [64, .6, .35, 100], [62, 1, .2, 90], [60, 1.2, .35, 95], [57, 1.6, .35, 100], [55, 2, .3, 90], [57, 2.35, 1.4, 100], [45, 2.35, 1.4, 90], [52, 2.35, 1.4, 85], [55, 2.35, 1.4, 85], [60, 2.35, 1.4, 85]],
   // pífano: frase aguda de banda cabaçal (as receitas já tocam uma oitava acima)
   'Pífano': [[60, 0, .28, 100], [62, .3, .28, 95], [64, .6, .5, 110], [62, 1.1, .2, 90], [60, 1.3, .28, 100], [57, 1.6, .5, 105], [60, 2.1, .28, 95], [62, 2.4, .28, 100], [64, 2.7, .28, 110], [67, 3, 1.4, 120]],
@@ -491,13 +495,18 @@ const PADRAO_FORRO = (() => {
   return ev;
 })();
 
+// cumbia em dois compassos repetidos: guacharaca e maracón em colcheias, llamador no contratempo, tambora e alegre em cima
+const PADRAO_CUMBIA = (() => { const p = []; for (let c = 0; c < 4; c++) { const b = c * 16;
+  for (let s = 0; s < 16; s += 2) { p.push([5, b + s, s % 4 === 0 ? 110 : 80]); p.push([6, b + s + 1, 70]); }
+  p.push([2, b + 4, 105], [2, b + 12, 105], [0, b, 120], [0, b + 8, 95], [0, b + 10, 110], [3, b + 6, 90], [4, b + 14, 100], [1, b + 3, 80], [1, b + 11, 80]);
+  if (c % 2) p.push([7, b + 13, 90], [3, b + 15, 85]); } return p; })();
 async function gravarDemoKit(i = 0, bpm = 120) {
   const k = KITS[i]; if (!k) throw new Error('kit ' + i);
   const taxa = 44100, segundos = 10, off = new OfflineAudioContext(1, taxa * segundos, taxa);
   const motor = criarMotor(off);
   motor.bateria.definirKit(i);
   const semi = 60 / bpm / 4;
-  const padrao = k.nome === 'Forró' ? PADRAO_FORRO : PADRAO_KIT;
+  const padrao = k.nome === 'Forró' ? PADRAO_FORRO : k.nome === 'Cumbia' ? PADRAO_CUMBIA : PADRAO_KIT;
   for (const [peca, t, vel] of padrao) motor.bateria.bater(peca, vel, 0.05 + t * semi);
   const buffer = await off.startRendering();
   const wav = paraWav(buffer);

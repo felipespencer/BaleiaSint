@@ -18,12 +18,12 @@ phases = 5
 number = 5
 name = "Estilos: forró, cumbia e samba"
 status = "in_progress"
-plans_completed = 0
+plans_completed = 1
 
 [loop]
 position = "APPLY"
-plan = "05-01"
-plan_path = "phases/05-estilos/05-01-PLAN.md"
+plan = "05-02"
+plan_path = "phases/05-estilos/05-02-PLAN.md"
 
 [satellite]
 groom = true
