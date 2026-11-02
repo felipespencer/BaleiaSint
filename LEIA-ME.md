@@ -11,6 +11,8 @@ além do Node.
 3. No Chrome: http://localhost:9346 e clique em **Ligar som**. Na primeira vez o Chrome pergunta a permissão de
    MIDI: permita. (O som só começa depois de um clique, regra do navegador.)
 
+Tudo na tela é clicável, com ou sem a MPK: teclas (arrastar faz glissando), pads, knobs (arrastar ou rodinha), joystick (arrastar; volta ao centro ao soltar) e botões. Nas teclas e nos pads, clicar mais para baixo toca mais forte. Os botões valem para o que se toca na tela: BANK, OCT, FULL LEVEL, NOTE REPEAT (segure o pad), ARP (clique para montar o acorde), TAP TEMPO; CC faz os pads escolherem o kit e PROG CHANGE o timbre; PROG SELECT passa ao próximo timbre. A MPK física não muda por esses botões.
+
 A tela espelha cada controle: teclas, pads (com o banco), knobs, joystick e os botões locais da MPK, que não mandam
 MIDI mas têm o estado deduzido pelo que chega (oitava, banco, FULL LEVEL, CC, PROG CHANGE, arpejador com divisão,
 NOTE REPEAT). O visor da tela espelha o OLED.
@@ -29,7 +31,7 @@ NOTE REPEAT). O visor da tela espelha o OLED.
 | 8 | Pluck |
 
 Para trocar pela MPK: aperte **PROG CHANGE** e bata no pad do número. Ou clique na faixa "Timbre das teclas".
-Joystick: X curva a altura (±2 semitons), Y põe vibrato. Oitava: OCT −/+ da própria MPK.
+Joystick: X curva a altura (±2 semitons), Y para cima põe vibrato e tremolo, Y para baixo dá brilho. Oitava: OCT −/+ da própria MPK.
 
 ## Kits dos pads
 

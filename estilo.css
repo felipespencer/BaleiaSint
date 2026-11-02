@@ -24,7 +24,7 @@ main { padding: 20px; display: grid; gap: 18px; max-width: 1240px; margin: 0 aut
 
 /* joystick e botões locais */
 .joystick { width: 84px; height: 84px; border-radius: 50%; background: radial-gradient(circle at 50% 45%, #2a2a31, #17171b); border: 1px solid var(--borda); position: relative; }
-.joystick .ponto { position: absolute; width: 26px; height: 26px; border-radius: 50%; background: var(--vermelho); left: calc(50% - 13px); top: calc(50% - 13px); box-shadow: 0 0 12px rgba(224,56,46,.6); transition: transform 40ms linear; }
+.joystick .ponto { position: absolute; width: 26px; height: 26px; border-radius: 50%; background: var(--vermelho); left: calc(50% - 13px); top: calc(50% - 13px); box-shadow: 0 0 12px rgba(224,56,46,.6); transition: transform 40ms linear, box-shadow 40ms linear; }
 .joystick .eixo { position: absolute; background: var(--borda); }
 .joystick .h { left: 6px; right: 6px; top: 50%; height: 1px; } .joystick .v { top: 6px; bottom: 6px; left: 50%; width: 1px; }
 .leitura { font-size: 12px; color: var(--fraco); font-variant-numeric: tabular-nums; }
@@ -78,6 +78,9 @@ main { padding: 20px; display: grid; gap: 18px; max-width: 1240px; margin: 0 aut
 /* faixa de timbres */
 .faixa { background: var(--painel); border: 1px solid var(--borda); border-radius: 12px; padding: 12px 16px; }
 .timbres { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
+.bancos .banco { display: grid; grid-template-columns: 150px 1fr; gap: 10px; align-items: center; }
+.bancos .banco + .banco { margin-top: 8px; }
+.banco-nome { font-size: 11px; color: var(--fraco); text-transform: uppercase; letter-spacing: .08em; line-height: 1.3; }
 .timbre { background: var(--botao); border: 1px solid var(--borda); border-radius: 8px; padding: 8px 10px; display: flex; gap: 8px; align-items: baseline; cursor: pointer; font-size: 12px; }
 .timbre .n { color: var(--fraco); font-variant-numeric: tabular-nums; }
 .timbre.ativo { border-color: var(--aceso); box-shadow: inset 0 0 0 1px var(--aceso); }
@@ -90,3 +93,12 @@ body.aprendendo .pad, body.aprendendo .knob, body.aprendendo .leitura span { cur
 body.aprendendo .leitura span { padding: 0 4px; }
 .pad.alvo, .knob.alvo, .leitura span.alvo { outline: 2px solid var(--aceso); }
 .aviso { color: var(--aceso); }
+
+/* controladora clicável */
+.bt, .pad, .knob, .branca, .preta { cursor: pointer; user-select: none; }
+.bt:hover { border-color: var(--aceso2); }
+.bt:active, .pad:active { filter: brightness(1.25); }
+.joystick { cursor: grab; touch-action: none; } .joystick:active { cursor: grabbing; }
+.knob { cursor: ns-resize; touch-action: none; } .pad, .teclado { touch-action: none; user-select: none; }
+.preta { pointer-events: auto; }
+.branca.noArp, .preta.noArp { box-shadow: inset 0 -8px 0 var(--verde); }

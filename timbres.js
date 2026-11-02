@@ -15,6 +15,9 @@ const clamp01 = (x) => Math.min(1, Math.max(0, x));
 export const paraReal = (chave, x) => ESCALAS[chave].real(clamp01(x));
 export const deReal = (chave, v) => clamp01(ESCALAS[chave].norm(v));
 
+// Bancos da faixa de timbres: 8 casas cada, índice global = de + casa. PROG CHANGE n escolhe o índice global n.
+export const BANCOS = [{ nome: 'Clássicos', de: 0 }, { nome: 'Brasil e América Latina', de: 8 }];
+
 export const TIMBRES = [
   {
     nome: 'Baixo Moog', descricao: 'dois dentes de serra detonados e sub quadrada, filtro de 4 polos ressonante',
@@ -134,6 +137,44 @@ export const TIMBRES = [
     velocidade: { amp: 0.9, filtro: 0.9 },
     ganho: 0.9,
   },
+
+  // ---- banco 2: Brasil e América Latina (índices 8..15) ----
+  {
+    nome: 'Sanfona', descricao: 'sanfona de forró: três palhetas desafinadas (musette), sub, fole de ruído, ataque de fole',
+    osciladores: [
+      { tipo: 'sawtooth', oitava: 0, detune: -14, nivel: 0.3 },
+      { tipo: 'sawtooth', oitava: 0, detune: 0, nivel: 0.3 },
+      { tipo: 'sawtooth', oitava: 0, detune: 14, nivel: 0.3 },
+      { tipo: 'square', oitava: -1, detune: 0, nivel: 0.12 },
+    ],
+    ruido: { filtro: 'lowpass', freq: 1200, q: 0.7, acompanhaTeclado: 0, nivel: 0.02, env: { a: 0.03, d: 0.1, s: 1, r: 0.05 } },
+    filtro: { tipo: 'lowpass', corte: 3000, ressonancia: 1, polos: 2, envQuantidade: 300, acompanhaTeclado: 0.3 },
+    envFiltro: { a: 0.02, d: 0.1, s: 1, r: 0.07 },
+    envAmp: { a: 0.025, d: 0.1, s: 1, r: 0.07 },
+    lfo: { freq: 5, vibrato: 0 },
+    chorus: 0, saturacao: 0.12,
+    velocidade: { amp: 0.4, filtro: 0.2 },
+    ganho: 0.5,
+  },
+  {
+    nome: 'Pífano', descricao: 'pífano de bambu das bandas cabaçais: agudo, soproso, scoop no ataque, vibrato rápido',
+    osciladores: [
+      { tipo: 'sine', oitava: 1, detune: 0, nivel: 0.55 },
+      { tipo: 'triangle', oitava: 1, detune: 0, nivel: 0.3 },
+      { tipo: 'sawtooth', oitava: 1, detune: 0, nivel: 0.12 },
+      { tipo: 'sine', oitava: 2, detune: 0, nivel: 0.1 },
+    ],
+    ruido: { filtro: 'bandpass', freq: 1046, q: 2, acompanhaTeclado: 1, nivel: 0.2, env: { a: 0.01, d: 0.2, s: 0.3, r: 0.08 } },
+    envTom: { inicio: -35, tempo: 0.07 },
+    filtro: { tipo: 'lowpass', corte: 4500, ressonancia: 0.8, polos: 2, envQuantidade: 500, acompanhaTeclado: 0 },
+    envFiltro: { a: 0.03, d: 0.2, s: 1, r: 0.15 },
+    envAmp: { a: 0.03, d: 0.2, s: 0.85, r: 0.15 },
+    lfo: { freq: 6, vibrato: 8 },
+    chorus: 0, saturacao: 0,
+    velocidade: { amp: 0.7, filtro: 0.5 },
+    mono: true, glide: 0.015,
+    ganho: 0.85,
+  },
 ];
 
 /** Parâmetros 0..1 iniciais de um timbre, derivados da receita (o que os knobs mostram antes de serem girados). */
@@ -170,5 +211,14 @@ export function validar(t) {
   }
   num(t.chorus ?? 0, 0, 1, `${t.nome}: chorus`); num(t.saturacao ?? 0, 0, 1, `${t.nome}: saturacao`); num(t.ganho, 0, 1, `${t.nome}: ganho`);
   if (t.tremolo) { num(t.tremolo.freq, 0.1, 20, `${t.nome}: tremolo.freq`); num(t.tremolo.profundidade, 0, 1, `${t.nome}: tremolo.profundidade`); }
+  if (t.ruido) {
+    const r = t.ruido;
+    if (!['lowpass', 'bandpass', 'highpass'].includes(r.filtro)) erros.push(`${t.nome}: ruido.filtro ${r.filtro}`);
+    num(r.freq, 20, 20000, `${t.nome}: ruido.freq`); num(r.q ?? 1, 0.1, 30, `${t.nome}: ruido.q`);
+    num(r.acompanhaTeclado ?? 0, 0, 1, `${t.nome}: ruido.acompanhaTeclado`); num(r.nivel, 0, 1, `${t.nome}: ruido.nivel`);
+    if (!r.env) erros.push(`${t.nome}: ruido sem env`);
+    else { num(r.env.a, 0, 10, `${t.nome}: ruido.env.a`); num(r.env.d, 0, 10, `${t.nome}: ruido.env.d`); num(r.env.s, 0, 1, `${t.nome}: ruido.env.s`); num(r.env.r ?? 0, 0, 10, `${t.nome}: ruido.env.r`); }
+  }
+  if (t.envTom) { num(t.envTom.inicio, -2400, 2400, `${t.nome}: envTom.inicio`); num(t.envTom.tempo, 0.005, 5, `${t.nome}: envTom.tempo`); }
   return erros;
 }

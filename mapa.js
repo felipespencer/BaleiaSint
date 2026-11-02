@@ -7,7 +7,9 @@ export const PADRAO = Object.freeze({
   teclas: { canal: 1, base: 48 },                       // C3–C5 com oct 0
   pads: { canal: 10, bancoA: [45, 47, 48, 50, 52, 53, 55, 57], bancoB: [] },
   knobs: { canal: 1, cc: [70, 71, 72, 73, 74, 75, 76, 77] },
-  joystick: { x: { tipo: 'pitchBend', canal: 1 }, y: { tipo: 'cc', canal: 1, cc: 1 } },
+  // eixo Y em "Dual CC" na MPK (gravado por SysEx em 2026-10-28, bytes 0x21=2, 0x22=2, 0x23=1 do programa: o 0x23 é o sentido
+  // para cima): cima = CC 1, baixo = CC 2; os dois mandam 0 no centro
+  joystick: { x: { tipo: 'pitchBend', canal: 1 }, y: { tipo: 'cc', canal: 1, cc: 1, ccBaixo: 2 } },
 });
 
 const clonar = (o) => JSON.parse(JSON.stringify(o));
@@ -23,6 +25,8 @@ export function criarMapa(base = PADRAO, armazem = null) {
   if (armazem) {
     try { const salvo = armazem.getItem(CHAVE); if (salvo) mapa = { ...clonar(base), ...JSON.parse(salvo) }; } catch { /* ignora */ }
   }
+  // mapa guardado antes do CC de "baixo" existir: herda o do padrão
+  if (mapa.joystick?.y?.tipo === 'cc' && mapa.joystick.y.ccBaixo == null && base.joystick?.y?.ccBaixo != null) mapa.joystick.y.ccBaixo = base.joystick.y.ccBaixo;
   let janelaBase = mapa.teclas.base;
   let aprendendo = null;        // {controle, indice} enquanto espera a próxima mensagem
   const ouvintes = new Set();
@@ -53,8 +57,9 @@ export function criarMapa(base = PADRAO, armazem = null) {
     } else if (controle === 'knob' && m.tipo === 'cc') {
       mapa.knobs.canal = m.canal; mapa.knobs.cc[indice] = m.d1; ok = true;
     } else if (controle === 'joystick' && (m.tipo === 'cc' || m.tipo === 'pitchBend')) {
-      const eixo = indice === 'y' ? 'y' : 'x';
-      mapa.joystick[eixo] = m.tipo === 'cc' ? { tipo: 'cc', canal: m.canal, cc: m.d1 } : { tipo: 'pitchBend', canal: m.canal };
+      const eixo = indice === 'y' || indice === 'yb' ? 'y' : 'x';
+      if (m.tipo === 'cc' && eixo === 'y' && indice === 'yb') mapa.joystick.y = { ...mapa.joystick.y, tipo: 'cc', canal: m.canal, ccBaixo: m.d1 };
+      else mapa.joystick[eixo] = m.tipo === 'cc' ? { tipo: 'cc', canal: m.canal, cc: m.d1, ...(eixo === 'y' && mapa.joystick.y.ccBaixo != null ? { ccBaixo: mapa.joystick.y.ccBaixo } : {}) } : { tipo: 'pitchBend', canal: m.canal };
       ok = true;
     } else if (controle === 'tecla' && m.tipo === 'noteOn') {
       mapa.teclas.canal = m.canal; ok = true;
@@ -94,7 +99,8 @@ export function criarMapa(base = PADRAO, armazem = null) {
 
     if (m.tipo === 'cc') {
       const jy = mapa.joystick.y;
-      if (jy.tipo === 'cc' && m.canal === jy.canal && m.d1 === jy.cc) return { controle: 'joystick', eixo: 'y', valor: m.d2, t };
+      if (jy.tipo === 'cc' && m.canal === jy.canal && m.d1 === jy.cc) return { controle: 'joystick', eixo: 'y', sentido: 'cima', valor: m.d2, t };
+      if (jy.tipo === 'cc' && m.canal === jy.canal && jy.ccBaixo != null && m.d1 === jy.ccBaixo) return { controle: 'joystick', eixo: 'y', sentido: 'baixo', valor: m.d2, t };
       if (m.canal === mapa.knobs.canal) {
         const i = mapa.knobs.cc.indexOf(m.d1);
         if (i >= 0) return { controle: 'knob', indice: i, valor: m.d2, t };

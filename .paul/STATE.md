@@ -12,28 +12,29 @@ Ver: .paul/PROJECT.md (atualizado 2026-10-27)
 
 **Valor central:** Felipe liga a MPK mini 3, abre a página e toca na hora, com timbres clássicos, usando todos os
 controles da controladora.
-**Foco atual:** v0.1 Tocar, Fase 1 — Controladora na tela
+**Foco atual:** v0.1 Tocar, Fase 5 — Estilos: forró, cumbia e samba
 
 ## Posição atual
 
 Marco: v0.1 Tocar
-Fase: 4 de 4 (Acabamento) — Concluída
-Plano: 04-01 unificado
-Status: Todas as 4 fases feitas e testadas por injeção; falta a escuta e o teste físico do Felipe para fechar o marco
-Última atividade: 2026-10-28 (madrugada) — 04-01 unificado (persistência, estresse, LEIA-ME); 6 commits locais
+Fase: 5 de 5 (Estilos: forró, cumbia e samba) — Aplicando
+Plano: 05-01 (Forró) — Tarefas 1, 2 e 3 feitas; no checkpoint final (Felipe toca e ouve)
+Status: APPLY no checkpoint human-verify. Sanfona e Pífano no banco 2, kit Forró na casa 3, motores com ruído/altura e membrana/metal/chocalho. Selftest 95 APROVADO. Não commitado ainda (fica para o UNIFY)
+Última atividade: 2026-10-29 — sessão fechada no checkpoint do 05-01 (Felipe ainda não aprovou nem listou ajustes). Joystick da MPK regravado de novo nos 8 slots + RAM depois de um update de firmware (que zera os programas pra fábrica); MPK deixada no programa 8 (MinorPads). Felipe instalou o MPK mini MK3 Program Editor da Akai: ao reabrir, reler os 8 programas e conferir o joystick (0x21=2, 0x22=2, 0x23=1). Tudo da Fase 5 segue não commitado.
 
 Progresso:
-- Marco: [██████████] 100% (pendente a escuta do Felipe)
+- Marco: [████████░░] 80% (Fase 5 nova)
 - Fase 1: [██████████] 100% ✓
 - Fase 2: [██████████] 100% ✓
 - Fase 3: [██████████] 100% ✓
 - Fase 4: [██████████] 100% ✓
+- Fase 5: [██░░░░░░░░] 20% (05-01 no checkpoint)
 
 ## Posição no ciclo
 
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ✓        ✓        ✓     [04-01 fechado; próximo: /paul:complete-milestone depois da escuta do Felipe]
+  ✓        ◐        ○     [05-01 no checkpoint human-verify]
 ```
 
 ## Contexto acumulado
@@ -43,6 +44,9 @@ PLAN ──▶ APPLY ──▶ UNIFY
 - 2026-10-27: mapa medido na controladora real com uma sonda; modo "aprender" para quando o programa mudar
 - 2026-10-27: timbres sintetizados em Web Audio, código próprio; io-808 e Driftbox (MIT) só como referência
 - 2026-10-27: pads = bateria, teclas = sintetizador; drum machine fica para o v0.2
+- 2026-10-28: Fase 5 organizada por estilo (forró, cumbia, samba), não por região: cada estilo = timbre nas teclas + kit nos pads; banco 2 de timbres (programas 8–15) e kits 3–5, sem mexer nos clássicos; a pessoa escolhe o estilo pronto ou monta (timbre × kit, e kit pad a pad no 05-04); sem samples
+- 2026-10-28: repositório no GitHub chama BaleiaSint (felipespencer/BaleiaSint, público); a pasta local continua mpk-mini
+- 2026-10-28: joystick Y da MPK regravado por SysEx nos 8 programas e na RAM: Dual CC, cima = CC 1 (vibrato), baixo = CC 2 (abre o filtro até 2 oitavas). Antes os dois sentidos eram CC 1 e a direção era indistinguível. Protocolo: query F0 47 7F 49 66 00 01 <prog> F7; resposta F0 47 00 49 67 <len> <prog> <245 bytes> F7; escrita F0 47 7F 49 64 <len+1> <prog> <dados> F7; prog 0 = RAM, 1–8 = slots; bytes 0x21 modo Y (0 bend, 1 single, 2 dual), 0x22 = CC de baixo, 0x23 = CC de cima (fonte: soyersoyer/sysex-controls, src/mpkmini3/amm3-joystick-page.ui; sentido medido pelo Felipe). O PROG SELECT recarrega o slot na RAM, por isso gravou-se nos 8
 
 ### Medições
 - Controladora: Akai MPK mini 3 (USB VID 09E8, PID 0049), porta "MPK mini 3"
@@ -52,8 +56,18 @@ PLAN ──▶ APPLY ──▶ UNIFY
 
 ### Pendências
 - Banco B: nada registrado no teste do Felipe (ou não tocou, ou manda as mesmas notas do A); registro automático segue
+- Mapa do joystick: `mapa.js` ganhou `ccBaixo` (2) e `sentido` no evento; `sintetizador.abrir()`; selftest cobre CC 1 e CC 2. Fora do plano 05-01: registrar no UNIFY
 - Felipe ouvir os demos dos timbres (demos/*.wav) quando voltar; ele autorizou seguir sem esperar (2026-10-28)
 - Decidir na Fase 2 como trocar de timbre pela controladora (pads do banco B com "shift" na tela, ou PROG SELECT)
+
+### Desvios do 05-01 (para o UNIFY)
+- 2026-11-02: pedido "quero que os botoes la sejam clicaveis": tela.js novo; teclas, pads, knobs, joystick e todos os botões funcionam com o mouse, pelo mesmo caminho do MIDI (midi.injetar). Conferido com cliques reais, menos NOTE REPEAT segurado (evento sintético). Botões valem para o que se toca na tela; a MPK física não muda. PROG SELECT na tela passa ao próximo timbre. Em aba em segundo plano a tela não repinta: testar lendo mpk.estado
+- 2026-11-02: "o manchezinho vermelho ainda tem um lado que nao controla o som"; depois de um abafar que ele reprovou ("só abaixa o volume"), joystick para cima = vibrato (70 cents) + tremolo, para baixo = abre o filtro e soma agudos de uma cópia saturada (sintetizador.js, brilho). Testado com Ligar som e MIDI injetado, ao vivo: Pad e Sanfona respondem nos dois lados; agudos sobem em todos os timbres (de +0,6 dB no 303 a +9,9 dB nas Strings) e o volume varia de -2,5 a +7,5 dB. MPK conferida por SysEx: cima CC 1, baixo CC 2. Felipe confirmou na MPK ("agora sim ta legal", 2026-11-02). Pluck decai antes da medida, sem dado útil
+- Faixas de centroide do AC-3 foram escritas sem definir a medida; medido (centroide por energia, janela em 0,6 s, C4 vel 100): Sanfona 871 Hz (Strings 839, Brass 791), Pífano 534 Hz (fundamental manda, como numa flauta), pico Sanfona −9 dB, Pífano −13 dB (1 dB abaixo da meta). Juízo final é a escuta
+- Motor ganhou compensação de nível do ruído (o filtro tira 15–19 dB do ruído branco; nivel 1 ≈ oscilador em 1), fora do plano
+- Bug fora do plano achado e corrigido: `guardar()` em estado.js validava com os padrões 8 timbres/2 kits e zerava timbre 9 e kit 2 ao salvar; agora recebe os totais (selftest cobre)
+- Clássicos: caminhos de código só ganharam blocos guardados por `if (t.ruido)`/`if (t.envTom)`; medidos os 8 depois, sem linha de base antes
+- Nome do demo do kit perdia o acento (kit-forr-.wav); corrigido para kit-forro.wav
 
 ### Bloqueios
 Nenhum.
@@ -65,12 +79,12 @@ Nenhum.
 
 ## Continuidade
 
-Última sessão: 2026-10-28 (madrugada, sessão autônoma autorizada)
-Parou em: v0.1 inteiro construído; demos de 8 timbres e 2 kits enviados ao Felipe pelo celular
-Próxima ação: Felipe ouve os demos e testa na MPK (PROG CHANGE + pad, CC + pad, knobs com foco); ajustes de gosto;
-  /paul:complete-milestone; publicar no GitHub (passo dele); depois /paul:milestone v0.2 Drum machine
+Última sessão: 2026-10-28 (noite)
+Parou em: APPLY do 05-01 no checkpoint final. Tarefas 1–3 feitas e verificadas (selftest 95, medições fora do ar, injeção, recarga); demos em demos/
+Próxima ação: Felipe toca Sanfona/Pífano e o kit Forró e diz o que ajustar; com "aprovado", /paul:unify 05-01 (commit) e
+  planejar o 05-02 (Cumbia); a escuta dos 8 clássicos continua pendente
 Como abrir: node servir.mjs → http://localhost:9346 e "Ligar som" (o Chrome pergunta a permissão de MIDI no clique)
-Arquivo de retomada: .paul/phases/01-controladora-na-tela/01-01-PLAN.md
+Arquivo de retomada: .paul/phases/05-estilos/05-01-PLAN.md
 
 ---
 *STATE.md — atualizado a cada ação significativa*

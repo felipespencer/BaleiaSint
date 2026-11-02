@@ -3,7 +3,7 @@ import { KITS, METAL_808, METAL_909 } from './kits.js';
 
 const MIN = 0.0001;
 // compensação de nível por tipo: as peças metálicas e de ruído saem muito mais baixas dos filtros
-const COMPENSACAO = { bumbo: 1, tom: 1, caixa: 14, palmas: 9, chimbal: 30, prato: 6, ride: 6, crash: 6, cowbell: 7 };
+const COMPENSACAO = { bumbo: 1, tom: 1, caixa: 14, palmas: 9, chimbal: 30, prato: 6, ride: 6, crash: 6, cowbell: 7, membrana: 1, metal: 2.5, chocalho: 4.5 };
 
 export function criarBateria(ctx, destino, kits = KITS) {
   let kitAtual = 0;
@@ -124,6 +124,65 @@ export function criarBateria(ctx, destino, kits = KITS) {
           o.connect(g); g.connect(saida); fontes.push(o); nos.push(g);
         }
         decai(ganho, amp, quando, dec(p.decaimento));
+        break;
+      }
+      // membrana genérica (zabumba, pandeiro, tambora, surdo…): seno com queda + modo da pele + ruído grave + clique
+      case 'membrana': {
+        dur = dec(p.decaimento) * 2 + 0.1;
+        const o = osc('sine', p.freqIni * afin, quando, dur);
+        o.frequency.setValueAtTime(p.freqIni * afin, quando);
+        o.frequency.exponentialRampToValueAtTime(p.freqFim * afin, quando + p.queda);
+        o.connect(ganho); fontes.push(o);
+        const o2 = osc('sine', p.freqIni * 1.5 * afin, quando, dur), g2 = ctx.createGain();
+        o2.frequency.setValueAtTime(p.freqIni * 1.5 * afin, quando);
+        o2.frequency.exponentialRampToValueAtTime(p.freqFim * 1.5 * afin, quando + p.queda);
+        decai(g2, 0.3, quando, dec(p.decaimento) / 3);
+        o2.connect(g2); g2.connect(ganho); fontes.push(o2); nos.push(g2);
+        decai(ganho, amp, quando, dec(p.decaimento));
+        if (p.pele) {
+          const r = ruido(quando, 0.08), fr = filtro('lowpass', 1200 * (0.5 + aj.tom), 0.7), gr = ctx.createGain();
+          decai(gr, amp * p.pele, quando, 0.05);
+          r.connect(fr); fr.connect(gr); gr.connect(saida); fontes.push(r); nos.push(fr, gr);
+        }
+        if (p.clique) {
+          const r = ruido(quando, 0.02), fc = p.cliqueHp ? filtro('highpass', p.cliqueHp * (0.5 + aj.tom), 0.7) : filtro('bandpass', 3000 * (0.5 + aj.tom), 1), gc = ctx.createGain();
+          decai(gc, amp * p.clique * velN, quando, p.cliqueHp ? 0.004 : 0.005);
+          r.connect(fc); fc.connect(gc); gc.connect(saida); fontes.push(r); nos.push(fc, gc);
+        }
+        destinoPeca = p.saturacao ? sat : saida;
+        break;
+      }
+      // metal (triângulo, agogô, campana): parciais inarmônicas, as altas caindo mais rápido, filtro de brilho
+      case 'metal': {
+        dur = dec(p.decaimento) * 2 + 0.1;
+        const mix = ctx.createGain(); mix.gain.value = 1; nos.push(mix);
+        p.parciais.forEach((razao, k) => {
+          const o = osc('sine', p.freq * razao * afin, quando, dur), g = ctx.createGain();
+          decai(g, 1 / (k + 1), quando, dec(p.decaimento) / (1 + 0.4 * k));
+          o.connect(g); g.connect(mix); fontes.push(o); nos.push(g);
+        });
+        const fb = filtro('bandpass', (p.brilho || 4000) * (0.6 + 0.8 * aj.tom), 0.8);
+        mix.connect(fb); fb.connect(ganho); nos.push(fb);
+        const r = ruido(quando, 0.01), fr = filtro('highpass', 5000, 0.7), gr = ctx.createGain();
+        decai(gr, amp * 0.15, quando, 0.003);
+        r.connect(fr); fr.connect(gr); gr.connect(saida); fontes.push(r); nos.push(fr, gr);
+        ganho.gain.value = amp;
+        break;
+      }
+      // chocalho (ganzá, platinelas, maracón): ruído em banda com ataque e, se pedido, segunda batida mais fraca
+      case 'chocalho': {
+        const duplo = p.duplo || 0, ataque = Math.max(0.001, p.ataque || 0.002);
+        dur = duplo + dec(p.decaimento) * 2 + 0.1;
+        const r = ruido(quando, dur), fb = filtro('bandpass', p.bp * (0.6 + 0.8 * aj.tom), p.q || 1);
+        r.connect(fb); fb.connect(ganho); fontes.push(r); nos.push(fb);
+        ganho.gain.setValueAtTime(MIN, quando);
+        ganho.gain.linearRampToValueAtTime(amp, quando + ataque);
+        ganho.gain.setTargetAtTime(MIN, quando + ataque, dec(p.decaimento) / 4);
+        if (duplo) {
+          const t2 = quando + duplo;
+          ganho.gain.setTargetAtTime(amp * 0.6, t2, 0.004);
+          ganho.gain.setTargetAtTime(MIN, t2 + 0.012, dec(p.decaimento) / 4);
+        }
         break;
       }
       case 'cowbell': {

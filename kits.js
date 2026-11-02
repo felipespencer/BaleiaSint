@@ -2,7 +2,7 @@
 // Cada peça tem um tipo de síntese e os números da receita; "ajustes" (afinacao, decaimento, tom, nivel)
 // são multiplicadores que os knobs mexem na Fase 3.2.
 
-export const TIPOS_PECA = ['bumbo', 'caixa', 'palmas', 'chimbal', 'tom', 'cowbell', 'prato', 'ride', 'crash'];
+export const TIPOS_PECA = ['bumbo', 'caixa', 'palmas', 'chimbal', 'tom', 'cowbell', 'prato', 'ride', 'crash', 'membrana', 'metal', 'chocalho'];
 
 export const KITS = [
   {
@@ -33,6 +33,20 @@ export const KITS = [
       { nome: 'Crash', tipo: 'crash', bp: 5000, decaimento: 3.6, nivel: 0.45 },
     ],
   },
+  {
+    nome: 'Forró',
+    descricao: 'trio pé-de-serra: zabumba (pele e bacalhau), triângulo aberto e fechado, pandeiro, agogô e ganzá',
+    pecas: [
+      { nome: 'Zabumba', tipo: 'membrana', freqIni: 110, freqFim: 58, queda: 0.05, decaimento: 0.45, pele: 0.3, clique: 0.25, saturacao: true, nivel: 1 },
+      { nome: 'Bacalhau', tipo: 'membrana', freqIni: 420, freqFim: 300, queda: 0.02, decaimento: 0.07, pele: 0.5, clique: 0.9, cliqueHp: 2500, nivel: 0.75 },
+      { nome: 'Triângulo A', tipo: 'metal', freq: 1750, parciais: [1, 1.62, 2.76, 4.1, 5.4], decaimento: 1.6, brilho: 6000, grupo: 'triangulo', nivel: 0.5 },
+      { nome: 'Triângulo F', tipo: 'metal', freq: 1750, parciais: [1, 1.62, 2.76, 4.1, 5.4], decaimento: 0.12, brilho: 5000, grupo: 'triangulo', choke: true, nivel: 0.55 },
+      { nome: 'Pandeiro', tipo: 'membrana', freqIni: 190, freqFim: 115, queda: 0.04, decaimento: 0.22, pele: 0.35, clique: 0.3, cliqueHp: 5000, nivel: 0.85 },
+      { nome: 'Platinelas', tipo: 'chocalho', bp: 6500, q: 1.2, ataque: 0.002, decaimento: 0.14, duplo: 0.03, nivel: 0.45 },
+      { nome: 'Agogô', tipo: 'metal', freq: 820, parciais: [1, 2.4, 4.1], decaimento: 0.4, brilho: 2500, nivel: 0.55 },
+      { nome: 'Ganzá', tipo: 'chocalho', bp: 5000, q: 1.5, ataque: 0.012, decaimento: 0.11, duplo: 0.055, nivel: 0.6 },
+    ],
+  },
 ];
 
 // metal do 909: razões um pouco diferentes, mais "ruidoso"
@@ -53,7 +67,14 @@ export function validarKit(kit) {
     if (typeof p.nivel !== 'number' || p.nivel < 0 || p.nivel > 1.5) erros.push(`${kit.nome}/${p.nome}: nivel`);
     if ('decaimento' in p && !(p.decaimento > 0 && p.decaimento < 10)) erros.push(`${kit.nome}/${p.nome}: decaimento`);
     if (p.choke && !p.grupo) erros.push(`${kit.nome}/${p.nome}: choke sem grupo`);
-    if (p.tipo === 'bumbo' || p.tipo === 'tom') { if (!(p.freqIni > p.freqFim && p.freqFim > 20)) erros.push(`${kit.nome}/${p.nome}: freqIni/freqFim`); }
+    if (p.tipo === 'bumbo' || p.tipo === 'tom' || p.tipo === 'membrana') { if (!(p.freqIni > p.freqFim && p.freqFim > 20)) erros.push(`${kit.nome}/${p.nome}: freqIni/freqFim`); }
+    if (p.tipo === 'membrana' && !(p.queda > 0 && p.decaimento > 0)) erros.push(`${kit.nome}/${p.nome}: membrana precisa de queda e decaimento`);
+    if (p.tipo === 'metal') {
+      if (!Array.isArray(p.parciais) || p.parciais.length < 1 || p.parciais.length > 8 || p.parciais.some((r) => !(r >= 1))) erros.push(`${kit.nome}/${p.nome}: parciais (1..8 razões ≥ 1)`);
+      if (!(p.freq >= 50 && p.freq <= 8000)) erros.push(`${kit.nome}/${p.nome}: freq 50..8000`);
+      if (!(p.decaimento > 0)) erros.push(`${kit.nome}/${p.nome}: metal precisa de decaimento`);
+    }
+    if (p.tipo === 'chocalho' && !(p.decaimento > 0 && p.bp > 20)) erros.push(`${kit.nome}/${p.nome}: chocalho precisa de decaimento e bp`);
   }
   return erros;
 }

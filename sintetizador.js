@@ -5,20 +5,40 @@ const VOZES_MAX = 8;
 const MIN = 0.0001;
 const freqDe = (nota) => 440 * 2 ** ((nota - 69) / 12);
 
+const MOLHADO = 0.12;                     // nível dos agudos somados, medido para o volume não saltar
+
 export function criarSintetizador(ctx, destino, timbres = TIMBRES) {
   const barramentos = new Map();          // índice do timbre → nós do barramento
   const parametros = timbres.map(parametrosIniciais);
   const ondas = new Map();                // índice → PeriodicWave
   let atual = 0;
   let bendCents = 0;
-  let modExtra = 0;                       // joystick Y, 0..1
+  let modExtra = 0;                       // joystick Y para cima, 0..1 (vibrato)
+  // Saída do sintetizador. Joystick Y para baixo = brilho: abre o filtro das vozes e soma por cima os agudos de uma cópia saturada, que existem mesmo nos timbres
+  // de energia grave (piano elétrico, órgão, pífano), onde só abrir o filtro não se ouvia. Para cima = vibrato + tremolo. A bateria não passa por aqui.
+  let aberturaExtra = 0;
+  const saidaEntrada = ctx.createGain();
+  const brilhoSeco = ctx.createGain(); brilhoSeco.gain.value = 1;
+  const brilhoMolhado = ctx.createGain(); brilhoMolhado.gain.value = 0;
+  const brilhoSat = ctx.createWaveShaper(); brilhoSat.oversample = '2x';
+  { const n = 2048, c = new Float32Array(n), D = 40; for (let i = 0; i < n; i++) c[i] = Math.tanh(D * ((i / (n - 1)) * 2 - 1)); brilhoSat.curve = c; }
+  const saidaGanho = ctx.createGain(); saidaGanho.gain.value = 1;
+  saidaEntrada.connect(brilhoSeco); brilhoSeco.connect(saidaGanho);
+  const brilhoAgudos = ctx.createBiquadFilter(); brilhoAgudos.type = 'highpass'; brilhoAgudos.frequency.value = 1000; brilhoAgudos.Q.value = 0.7;   // só os agudos criados entram: o volume do original fica
+  saidaEntrada.connect(brilhoSat); brilhoSat.connect(brilhoAgudos); brilhoAgudos.connect(brilhoMolhado); brilhoMolhado.connect(saidaGanho);
+  saidaGanho.connect(destino);
   const vozes = [];                       // {nota, timbre, nos, fontes, inicio, soltando, filtros, vca, corteBase, ...}
   const pilhaMono = [];                   // notas presas no modo mono
+
+  // ruído branco de 2 s, criado uma vez: sopro, fole, unha (receitas com `ruido`)
+  const ruidoBuffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 2), ctx.sampleRate);
+  { const d = ruidoBuffer.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
 
   // LFO de vibrato compartilhado
   const lfo = ctx.createOscillator(); lfo.frequency.value = 5;
   const lfoGanho = ctx.createGain(); lfoGanho.gain.value = 0;
-  lfo.connect(lfoGanho); lfo.start();
+  const tremGanho = ctx.createGain(); tremGanho.gain.value = 0;
+  lfo.connect(lfoGanho); lfo.connect(tremGanho); tremGanho.connect(saidaGanho.gain); lfo.start();
 
   function curvaSaturacao(quantidade) {
     const n = 1024, curva = new Float32Array(n);
@@ -52,7 +72,7 @@ export function criarSintetizador(ctx, destino, timbres = TIMBRES) {
       o.connect(g); g.connect(trem.gain); o.start();
     }
     const saida = ctx.createGain(); saida.gain.value = p.volume;
-    entrada.connect(sat); mistura.connect(trem); trem.connect(saida); saida.connect(destino);
+    entrada.connect(sat); mistura.connect(trem); trem.connect(saida); saida.connect(saidaEntrada);
     const b = { entrada, sat, atrasos, trem, saida };
     barramentos.set(i, b);
     aplicarModulacao(i);
@@ -63,7 +83,7 @@ export function criarSintetizador(ctx, destino, timbres = TIMBRES) {
     const t = timbres[i], p = parametros[i], b = barramentos.get(i);
     if (b) { const wet = (t.chorus || 0) * (0.4 + 0.6 * p.modulacao) * 0.6; for (const a of b.atrasos) a.w.gain.setTargetAtTime(wet, ctx.currentTime, 0.02); }
     if (i === atual) {
-      const cents = (t.lfo?.vibrato || 0) * (0.5 + p.modulacao) + modExtra * 50;
+      const cents = (t.lfo?.vibrato || 0) * (0.5 + p.modulacao) + modExtra * 70;
       lfoGanho.gain.setTargetAtTime(cents, ctx.currentTime, 0.02);
       lfo.frequency.setTargetAtTime(t.lfo?.freq || 5, ctx.currentTime, 0.05);
     }
@@ -147,9 +167,36 @@ export function criarSintetizador(ctx, destino, timbres = TIMBRES) {
       const g = ctx.createGain(); g.gain.setValueAtTime(t.percussao.nivel, quando); g.gain.setTargetAtTime(MIN, quando, t.percussao.decaimento / 3);
       osc.connect(g); g.connect(f1); osc.start(quando); osc.stop(quando + t.percussao.decaimento * 3 + 0.1); fontes.push(osc); osciladores.push(osc);
     }
+    // ruído com filtro e envelope próprios (sopro, fole, unha): entra antes do filtro principal, para o knob de corte valer
+    const extras = [];
+    let ruidoGanho = null, ruidoRelease = p.release;
+    if (t.ruido) {
+      const r = t.ruido, e = r.env;
+      const fonte = ctx.createBufferSource(); fonte.buffer = ruidoBuffer; fonte.loop = true;
+      const fr = ctx.createBiquadFilter(); fr.type = r.filtro; fr.Q.value = r.q ?? 1;
+      fr.frequency.value = Math.min(18000, r.freq * 2 ** ((r.acompanhaTeclado || 0) * (nota - 60) / 12));
+      ruidoGanho = ctx.createGain();
+      // o filtro tira muita energia do ruído branco: compensa para `nivel` 1 ≈ um oscilador em nível 1 (medido)
+      const compensa = r.filtro === 'bandpass' ? 3.5 + 2.4 * (r.q ?? 1) : r.filtro === 'lowpass' ? 5.4 : 1.9;
+      const nivel = Math.max(MIN, r.nivel * compensa * velAmp);
+      ruidoGanho.gain.setValueAtTime(MIN, quando);
+      ruidoGanho.gain.linearRampToValueAtTime(nivel, quando + Math.max(0.001, e.a));
+      ruidoGanho.gain.setTargetAtTime(Math.max(nivel * e.s, MIN), quando + Math.max(0.001, e.a), Math.max(0.005, e.d) / 3);
+      fonte.connect(fr); fr.connect(ruidoGanho); ruidoGanho.connect(f1);
+      fonte.start(quando); fontes.push(fonte); extras.push(fr, ruidoGanho);
+      if (e.r != null) ruidoRelease = e.r;
+    }
+    // envelope de altura: a nota começa `inicio` cents fora e chega em `tempo` (scoop do sopro, "uhn" da cuíca)
+    if (t.envTom) {
+      for (const osc of osciladores) {
+        const base = (osc._detuneBase || 0) + bendCents;
+        osc.detune.setValueAtTime(base + t.envTom.inicio, quando);
+        osc.detune.setTargetAtTime(base, quando, Math.max(0.005, t.envTom.tempo) / 3);
+      }
+    }
 
     // envelope do filtro
-    const corteBase = Math.min(18000, p.corte * 2 ** ((t.filtro.acompanhaTeclado || 0) * (nota - 60) / 12));
+    const corteBase = Math.min(18000, p.corte * 2 ** ((t.filtro.acompanhaTeclado || 0) * (nota - 60) / 12) * 2 ** (2 * aberturaExtra));
     const pico = Math.min(18000, corteBase + (t.filtro.envQuantidade || 0) * velFiltro);
     const ef = t.envFiltro;
     for (const f of filtros) {
@@ -163,7 +210,7 @@ export function criarSintetizador(ctx, destino, timbres = TIMBRES) {
     vca.gain.linearRampToValueAtTime(amp, quando + Math.max(0.001, p.ataque));
     vca.gain.setTargetAtTime(Math.max(amp * p.sustain, MIN), quando + Math.max(0.001, p.ataque), Math.max(0.005, p.decaimento) / 3);
 
-    const voz = { nota, timbre: i, fontes, osciladores, filtros, vca, corteBase, inicio: quando, soltando: false, release: p.release, releaseFiltro: ef.r, amp };
+    const voz = { nota, timbre: i, fontes, osciladores, filtros, extras, ruidoGanho, ruidoRelease, vca, corteBase, inicio: quando, soltando: false, release: p.release, releaseFiltro: ef.r, amp };
     vozes.push(voz);
     return voz;
   }
@@ -185,12 +232,19 @@ export function criarSintetizador(ctx, destino, timbres = TIMBRES) {
     g.setValueAtTime(Math.max(g.value, MIN), quando);
     g.setTargetAtTime(MIN, quando, Math.max(0.005, release) / 3);
     for (const f of voz.filtros) { f.frequency.cancelScheduledValues(quando); f.frequency.setValueAtTime(f.frequency.value, quando); f.frequency.setTargetAtTime(voz.corteBase, quando, Math.max(0.005, voz.releaseFiltro) / 3); }
-    const fim = quando + release * 1.5 + 0.1;
+    let releaseRuido = 0;
+    if (voz.ruidoGanho) {
+      releaseRuido = Math.max(0.005, voz.ruidoRelease ?? release);
+      const rg = voz.ruidoGanho.gain;
+      rg.cancelScheduledValues(quando); rg.setValueAtTime(Math.max(rg.value, MIN), quando); rg.setTargetAtTime(MIN, quando, releaseRuido / 3);
+    }
+    const fim = quando + Math.max(release, releaseRuido) * 1.5 + 0.1;
     for (const f of voz.fontes) { try { f.stop(fim); } catch { /* já parou */ } }
     voz.fontes[0].onended = () => {
       const k = vozes.indexOf(voz); if (k >= 0) vozes.splice(k, 1);
       for (const f of voz.fontes) f.disconnect();
       for (const f of voz.filtros) f.disconnect();
+      for (const x of voz.extras || []) x.disconnect();
       voz.vca.disconnect();
     };
   }
@@ -216,7 +270,18 @@ export function criarSintetizador(ctx, destino, timbres = TIMBRES) {
     for (const v of vozes) for (const o of v.osciladores) o.detune.setTargetAtTime((o._detuneBase || 0) + cents, ctx.currentTime, 0.005);
   }
 
-  function mod(x) { modExtra = Math.min(1, Math.max(0, x)); aplicarModulacao(atual); }
+  function mod(x) { modExtra = Math.min(1, Math.max(0, x)); aplicarModulacao(atual); tremGanho.gain.setTargetAtTime(modExtra * 0.3, ctx.currentTime, 0.02); }
+
+  /** Joystick para baixo: brilho (0 = receita; 1 = filtro duas oitavas acima e cópia saturada na mistura). */
+  function brilho(x) {
+    aberturaExtra = Math.min(1, Math.max(0, x));
+    const t = timbres[atual], p = reais(atual), agora = ctx.currentTime;
+    for (const v of vozes) if (v.timbre === atual && !v.soltando) {
+      v.corteBase = Math.min(18000, p.corte * 2 ** ((t.filtro.acompanhaTeclado || 0) * (v.nota - 60) / 12) * 2 ** (2 * aberturaExtra));
+      for (const f of v.filtros) f.frequency.setTargetAtTime(v.corteBase, agora, 0.02);
+    }
+    brilhoMolhado.gain.setTargetAtTime(aberturaExtra * MOLHADO, agora, 0.02);
+  }
 
   function definirTimbre(i) {
     if (i < 0 || i >= timbres.length || i === atual) return false;
@@ -244,7 +309,7 @@ export function criarSintetizador(ctx, destino, timbres = TIMBRES) {
 
   barramento(0);
   return {
-    tocar, soltar, soltarTudo, bend, mod, definirTimbre, definirParametro,
+    tocar, soltar, soltarTudo, bend, mod, brilho, definirTimbre, definirParametro,
     get timbre() { return atual; }, get timbres() { return timbres; }, get parametros() { return parametros; },
     get vozes() { return vozes.filter((v) => !v.soltando).length; }, get vozesTotal() { return vozes.length; },
     get _vozes() { return vozes; },

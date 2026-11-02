@@ -34,8 +34,8 @@ export function validarEstado(e, nTimbres = 8, nKits = 2, nPecas = 8) {
   return r;
 }
 
-export function guardar(armazem, estado) {
-  try { armazem.setItem(CHAVE, JSON.stringify(validarEstado(estado))); return true; } catch { return false; }
+export function guardar(armazem, estado, nTimbres = 8, nKits = 2) {
+  try { armazem.setItem(CHAVE, JSON.stringify(validarEstado(estado, nTimbres, nKits))); return true; } catch { return false; }
 }
 
 /** null se não há nada guardado; senão um estado validado. */

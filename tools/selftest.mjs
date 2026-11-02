@@ -47,7 +47,8 @@ conferir('banco B guardado no armazém', JSON.parse(armazem.getItem('mpk.mapa'))
 
 conferir('cc 70 → knob 1', parte(r([0xB0, 70, 33]), ['controle', 'indice', 'valor']), { controle: 'knob', indice: 0, valor: 33 });
 conferir('cc 77 → knob 8', parte(r([0xB0, 77, 127]), ['controle', 'indice', 'valor']), { controle: 'knob', indice: 7, valor: 127 });
-conferir('cc 1 → joystick Y', parte(r([0xB0, 1, 41]), ['controle', 'eixo', 'valor']), { controle: 'joystick', eixo: 'y', valor: 41 });
+conferir('cc 1 → joystick Y para cima', parte(r([0xB0, 1, 41]), ['controle', 'eixo', 'sentido', 'valor']), { controle: 'joystick', eixo: 'y', sentido: 'cima', valor: 41 });
+conferir('cc 2 → joystick Y para baixo', parte(r([0xB0, 2, 77]), ['controle', 'eixo', 'sentido', 'valor']), { controle: 'joystick', eixo: 'y', sentido: 'baixo', valor: 77 });
 conferir('pitch bend → joystick X', parte(r([0xE0, 127, 127]), ['controle', 'eixo', 'valor']), { controle: 'joystick', eixo: 'x', valor: 8191 });
 conferir('cc ch10 (pads em modo CC) → cc cru', parte(r([0xB9, 20, 127]), ['controle', 'canal', 'cc']), { controle: 'cc', canal: 10, cc: 20 });
 conferir('program ch10 (pads em PROG CHANGE)', parte(r([0xC9, 2]), ['controle', 'valor']), { controle: 'program', valor: 2 });
@@ -103,7 +104,7 @@ conferir('note repeat deduzido', ded.estado.noteRepeat, true);
 conferir('programa no estado', ded.estado.programa, 'MinorPads');
 
 /* ---- timbres.js ---- */
-const { TIMBRES, validar, parametrosIniciais, paraReal, deReal, PARAMETROS } = await import('../timbres.js');
+const { TIMBRES, BANCOS, validar, parametrosIniciais, paraReal, deReal, PARAMETROS } = await import('../timbres.js');
 conferir('timbres com nomes únicos', new Set(TIMBRES.map((t) => t.nome)).size, TIMBRES.length);
 for (const t of TIMBRES) conferir(`receita válida: ${t.nome}`, validar(t), []);
 conferir('receita inválida é pega', validar({ nome: 'x', filtro: { corte: 5, ressonancia: 1, polos: 3 }, envAmp: { a: 0, d: 0, s: 2, r: 0 } }).length > 3, true);
@@ -111,7 +112,12 @@ conferir('parâmetros iniciais têm as 8 chaves', Object.keys(parametrosIniciais
 conferir('escala do corte ida e volta', Math.round(paraReal('corte', deReal('corte', 1200))), 1200);
 conferir('escala do ataque ida e volta', +paraReal('ataque', deReal('ataque', 0.5)).toFixed(3), 0.5);
 conferir('Baixo Moog é mono', TIMBRES[0].mono, true);
-conferir('8 timbres na faixa', TIMBRES.length, 8);
+conferir('10 timbres em 2 bancos', [TIMBRES.length, BANCOS.length, BANCOS[1].de], [10, 2, 8]);
+conferir('cada banco tem até 8 casas', BANCOS.every((b, k) => (BANCOS[k + 1]?.de ?? TIMBRES.length) - b.de <= 8), true);
+conferir('Sanfona e Pífano no banco 2', [TIMBRES[8].nome, TIMBRES[9].nome], ['Sanfona', 'Pífano']);
+conferir('Pífano é mono, com sopro e scoop', [TIMBRES[9].mono, TIMBRES[9].ruido?.filtro, TIMBRES[9].envTom?.inicio < 0], [true, 'bandpass', true]);
+conferir('ruído fora de faixa é pego', validar({ ...TIMBRES[7], nome: 'x', ruido: { filtro: 'notch', freq: 5, nivel: 2, env: { a: 0, d: 0, s: 0, r: 0 } }, envTom: { inicio: -40, tempo: 0 } }).length, 4);
+conferir('ruído e envTom válidos passam', validar({ ...TIMBRES[7], nome: 'y', ruido: { filtro: 'bandpass', freq: 1000, q: 2, acompanhaTeclado: 1, nivel: 0.3, env: { a: 0.01, d: 0.1, s: 0.5, r: 0.1 } }, envTom: { inicio: -40, tempo: 0.07 } }), []);
 conferir('Lead 303 é mono com glide', [TIMBRES[4].nome, TIMBRES[4].mono, TIMBRES[4].glide > 0], ['Lead 303', true, true]);
 
 /* ---- kits.js ---- */
@@ -120,7 +126,15 @@ conferir('kits com nomes únicos', new Set(KITS.map((k) => k.nome)).size, KITS.l
 for (const k of KITS) conferir(`kit válido: ${k.nome}`, validarKit(k), []);
 conferir('kit inválido é pego', validarKit({ nome: 'x', pecas: [] }).length > 0, true);
 conferir('808 tem choke no chimbal fechado', KITS[0].pecas[3].choke && KITS[0].pecas[3].grupo === KITS[0].pecas[4].grupo, true);
-conferir('2 kits: 808 e 909', KITS.map((k) => k.nome), ['808', '909']);
+conferir('3 kits: 808, 909 e Forró', KITS.map((k) => k.nome), ['808', '909', 'Forró']);
+conferir('Forró: 8 peças com os tipos novos', KITS[2].pecas.map((p) => p.tipo), ['membrana', 'membrana', 'metal', 'metal', 'membrana', 'chocalho', 'metal', 'chocalho']);
+conferir('triângulo fechado cala o aberto', KITS[2].pecas[3].choke && KITS[2].pecas[3].grupo === KITS[2].pecas[2].grupo, true);
+conferir('tipos novos fora de faixa são pegos', validarKit({ nome: 't', pecas: [
+  { nome: 'E', tipo: 'membrana', freqIni: 50, freqFim: 58, queda: 0.05, decaimento: 0.45, nivel: 1 },
+  { nome: 'F', tipo: 'metal', freq: 1750, decaimento: 1.6, nivel: 0.5 },
+  { nome: 'G', tipo: 'chocalho', bp: 5000, nivel: 0.6 },
+  ...KITS[2].pecas.slice(3),
+] }).length, 3);
 conferir('909 tem ride e crash', [KITS[1].pecas[6].tipo, KITS[1].pecas[7].tipo], ['ride', 'crash']);
 
 /* ---- estado.js ---- */
@@ -135,6 +149,11 @@ conferir('parâmetros voltam', [volta.parametros[0].corte, volta.parametros[7].v
 conferir('ajustes voltam com padrão no que faltou', [volta.ajustes[0][0].afinacao, volta.ajustes[0][0].nivel, volta.ajustes[1][1].decaimento, volta.ajustesKit[0].nivel, volta.ajustesKit[1].nivel], [5, 1, 2, 0.5, 1]);
 const lixo = validarEstado({ timbre: 99, kit: -1, parametros: 'x', ajustes: [[{ afinacao: 'alto', nivel: 50 }]], ajustesKit: 7 });
 conferir('lixo vira padrão', [lixo.timbre, lixo.kit, lixo.parametros.length, lixo.ajustes[0][0].afinacao, lixo.ajustes[0][0].nivel, lixo.ajustesKit.length], [0, 0, 8, 0, 1, 2]);
+const b2 = validarEstado({ timbre: 9, kit: 2 }, TIMBRES.length, KITS.length);
+const armazem2 = { dados: {}, getItem(k) { return this.dados[k] ?? null; }, setItem(k, v) { this.dados[k] = v; } };
+guardar(armazem2, { timbre: 9, kit: 2 }, TIMBRES.length, KITS.length);
+conferir('guardar com 10 timbres e 3 kits não zera o banco 2', (() => { const v = carregar(armazem2, TIMBRES.length, KITS.length); return [v.timbre, v.kit]; })(), [9, 2]);
+conferir('timbre do banco 2 e kit 3 voltam', [b2.timbre, b2.kit, b2.parametros.length, b2.ajustes.length], [9, 2, 10, 3]);
 arm2.setItem('mpk.estado', '{nao e json'); conferir('json quebrado → null', carregar(arm2), null);
 apagar(arm2); conferir('apagar limpa', carregar(arm2), null);
 

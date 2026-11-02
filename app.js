@@ -3,8 +3,9 @@ import { criarMidi } from './midi.js';
 import { criarMapa, PADRAO } from './mapa.js';
 import { criarDeducao } from './deducao.js';
 import { criarSom, criarMotor } from './som.js';
+import { ligarTela } from './tela.js';
 import { descrever, nomeDaNota } from './mensagens.js';
-import { TIMBRES, PARAMETROS, ROTULOS } from './timbres.js';
+import { TIMBRES, BANCOS, PARAMETROS, ROTULOS } from './timbres.js';
 import { KITS } from './kits.js';
 import { guardar, carregar, apagar } from './estado.js';
 
@@ -41,7 +42,7 @@ function retrato() {
 let salvarTimer = null;
 function agendarSalvar() {
   clearTimeout(salvarTimer);
-  salvarTimer = setTimeout(() => guardar(window.localStorage, retrato()), 500);
+  salvarTimer = setTimeout(() => guardar(window.localStorage, retrato(), TIMBRES.length, KITS.length), 500);
 }
 function aplicarSalvo() {
   if (estado.salvoAplicado || !salvo || !som.sintetizador) return;
@@ -109,15 +110,23 @@ const padEls = [];
 
 $('rotulos').innerHTML = ROTULOS_ARP.map((r) => `<span>${r.replace(' ', '<br>')}</span>`).join('');
 
-const timbreEls = [];
+// banco a que um índice global de timbre pertence
+const bancoDe = (i) => { let b = BANCOS[0]; for (const x of BANCOS) if (i >= x.de) b = x; return b; };
+const timbreEls = [];                 // índice global → casa na faixa
 (function construirTimbres() {
   const raiz = $('timbres');
-  for (let i = 0; i < 8; i++) {
-    const t = TIMBRES[i], el = document.createElement('div');
-    el.className = 'timbre' + (t ? '' : ' vazio'); el.dataset.timbre = i;
-    el.innerHTML = `<span class="n">${i + 1}</span><span class="nome">${t ? t.nome : 'em breve'}</span>`;
-    if (t) el.addEventListener('click', () => { escolherTimbre(i); marcar(); });
-    raiz.appendChild(el); timbreEls.push(el);
+  for (const b of BANCOS) {
+    const linha = document.createElement('div'); linha.className = 'banco';
+    linha.innerHTML = `<div class="banco-nome">${b.nome}</div><div class="timbres"></div>`;
+    const grade = linha.querySelector('.timbres');
+    for (let c = 0; c < 8; c++) {
+      const i = b.de + c, t = TIMBRES[i], el = document.createElement('div');
+      el.className = 'timbre' + (t ? '' : ' vazio'); el.dataset.timbre = i;
+      el.innerHTML = `<span class="n">${c + 1}</span><span class="nome">${t ? t.nome : 'em breve'}</span>`;
+      if (t) el.addEventListener('click', () => { escolherTimbre(i); marcar(); });
+      grade.appendChild(el); timbreEls[i] = el;
+    }
+    raiz.appendChild(linha);
   }
 })();
 
@@ -146,7 +155,8 @@ function escolherTimbre(i) {
   estado.timbre = i;
   som.definirTimbre(i);
   estado.knobs.fill(null);          // o knob físico é absoluto: mostra o guardado até ele girar
-  estado.aviso = `timbre ${i + 1}: ${TIMBRES[i].nome}`;
+  const b = bancoDe(i);
+  estado.aviso = `${b.nome} · ${i - b.de + 1}: ${TIMBRES[i].nome}`;
   agendarSalvar();
 }
 
@@ -176,7 +186,7 @@ function tratar(ev) {
     case 'tecla':
       if (ev.ligado) { estado.teclas.set(ev.nota, ev.velocidade); som.teclaOn(ev.nota, ev.velocidade); focar('sintetizador'); }
       else { estado.teclas.delete(ev.nota); som.teclaOff(ev.nota); }
-      if (ev.base !== estado.base) { estado.base = ev.base; construirTeclado(estado.base); }
+      if (ev.base !== estado.base && !noCaminhoDaTela) { estado.base = ev.base; construirTeclado(estado.base); }
       break;
     case 'pad': {
       const chave = ev.banco + ev.indice;
@@ -196,7 +206,8 @@ function tratar(ev) {
       break;
     case 'joystick':
       if (ev.eixo === 'x') { estado.jx = ev.valor; som.bend(ev.valor); }
-      else { estado.jy = ev.valor; som.mod(ev.valor); }
+      else if (ev.sentido === 'baixo') { estado.jy = -ev.valor; som.brilho(ev.valor); }   // para baixo, brilho
+      else { estado.jy = ev.valor; som.mod(ev.valor); }                                   // para cima põe vibrato
       break;
     case 'program':
       if (TIMBRES[ev.valor]) escolherTimbre(ev.valor);
@@ -213,7 +224,9 @@ function tratar(ev) {
   }
 }
 
+let noCaminhoDaTela = false;   // nota vinda de um clique: a oitava da tela é a dos botões OCT
 function aoMensagem(m, origem) {
+  noCaminhoDaTela = origem === 'injetado';
   estado.ultimo = descrever(m) + (origem === 'injetado' ? ' (injetado)' : '');
   const ev = mapa.resolver(m);
   if (ev) { tratar(ev); deducao.alimentar(ev); }
@@ -238,6 +251,10 @@ const midi = criarMidi({
 });
 
 mapa.aoMudar(() => { deducao.definirPrograma(mapa.programa()); marcar(); });
+
+// controladora clicável: o valor de partida do knob é o que a tela mostra (girado ou guardado)
+const tela = ligarTela({ $, midi, mapa, deducao, estado, marcar, escolherTimbre, TIMBRES, construirTeclado,
+  lerKnob: (i) => { const t = knobEls[i].querySelector('.valor').textContent; return t === '—' ? null : +t; } });
 setInterval(() => { if (deducao.tique(performance.now())) marcar(); }, 250);
 
 /* ---------- modo aprender ---------- */
@@ -364,19 +381,22 @@ function pintar() {
   }
 
   // joystick
+  // X = pitch bend (lados). Y = CC 1 para cima (vibrato) e CC 2 para baixo (brilho); jy vai de −127 a 127
+  const mod = Math.abs(estado.jy) / 127;
   $('ponto').style.transform = `translate(${((estado.jx / 8192) * 28).toFixed(1)}px, ${((-estado.jy / 127) * 28).toFixed(1)}px)`;
-  texto('jx', (estado.jx > 0 ? '+' : '') + estado.jx); texto('jy', String(estado.jy));
+  $('ponto').style.boxShadow = `0 0 ${Math.round(12 + mod * 20)}px rgba(224,56,46,${(0.6 + mod * 0.4).toFixed(2)})`;
+  texto('jx', (estado.jx > 0 ? '+' : '') + estado.jx); texto('jy', (estado.jy > 0 ? '+' : '') + estado.jy);
 
   // botões locais deduzidos
-  sub('bt-arp', d.arp ? (d.divisao || `${d.intervaloArp} ms`) : 'off', d.arp);
+  sub('bt-arp', tela.arp ? '1/8' : d.arp ? (d.divisao || `${d.intervaloArp} ms`) : 'off', tela.arp || d.arp);
   sub('bt-tap', `${d.bpm} bpm`, false);
   sub('bt-oct-mais', `oct ${d.oitava > 0 ? '+' : ''}${d.oitava}`, d.oitava > 0);
   $('bt-oct-menos').classList.toggle('aceso', d.oitava < 0);
-  sub('bt-full', d.fullLevel ? 'on' : 'off', d.fullLevel);
-  sub('bt-repeat', d.noteRepeat ? 'on' : 'off', d.noteRepeat);
+  sub('bt-full', tela.full || d.fullLevel ? 'on' : 'off', tela.full || d.fullLevel);
+  sub('bt-repeat', tela.repeat || d.noteRepeat ? 'on' : 'off', tela.repeat || d.noteRepeat);
   sub('bt-bank', banco, banco === 'B', 'verde');
-  sub('bt-cc', d.cc ? 'on' : 'off', d.cc);
-  sub('bt-pc', d.progChange ? 'on' : 'off', d.progChange);
+  sub('bt-cc', tela.modoPad === 'cc' || d.cc ? 'on' : 'off', tela.modoPad === 'cc' || d.cc);
+  sub('bt-pc', tela.modoPad === 'pc' || d.progChange ? 'on' : 'off', tela.modoPad === 'pc' || d.progChange);
   sub('bt-prog', d.programa, false);
 
   // visor
@@ -387,7 +407,7 @@ function pintar() {
   if ($('visor').innerHTML !== visor) $('visor').innerHTML = visor;
 
   // faixa de timbres
-  for (let i = 0; i < 8; i++) timbreEls[i].classList.toggle('ativo', i === estado.timbre);
+  timbreEls.forEach((el, i) => el.classList.toggle('ativo', i === estado.timbre));
 
   // rodapé
   texto('ultimo', estado.ultimo + (estado.aviso ? `   ·   ${estado.aviso}` : ''));
@@ -407,6 +427,10 @@ const FRASES = {
   'Strings': [[48, 0, 4.2, 80], [55, 0, 4.2, 75], [60, 0, 4.2, 80], [64, 0.05, 4.2, 70], [67, 0.1, 4.2, 65]],
   'Brass': [[55, 0, .4, 110], [55, .5, .4, 100], [60, 1, .9, 120], [59, 2, .4, 100], [60, 2.5, .4, 105], [62, 3, 1.5, 120], [50, 3, 1.5, 110], [55, 3, 1.5, 100]],
   'Pluck': [[60, 0, .3, 100], [64, .2, .3, 90], [67, .4, .3, 110], [72, .6, .3, 95], [67, .8, .3, 85], [64, 1, .3, 100], [60, 1.2, .3, 90], [62, 1.5, .3, 105], [65, 1.7, .3, 95], [69, 1.9, .3, 110], [74, 2.1, .3, 100], [69, 2.3, .3, 90], [65, 2.5, .3, 95], [62, 2.7, .3, 85], [60, 3.1, 1.5, 120], [64, 3.1, 1.5, 110], [67, 3.1, 1.5, 115]],
+  // baião em Lá menor: melodia e, no fim, o acorde com baixo
+  'Sanfona': [[57, 0, .35, 100], [60, .4, .2, 90], [64, .6, .35, 100], [62, 1, .2, 90], [60, 1.2, .35, 95], [57, 1.6, .35, 100], [55, 2, .3, 90], [57, 2.35, 1.4, 100], [45, 2.35, 1.4, 90], [52, 2.35, 1.4, 85], [55, 2.35, 1.4, 85], [60, 2.35, 1.4, 85]],
+  // pífano: frase aguda de banda cabaçal (as receitas já tocam uma oitava acima)
+  'Pífano': [[60, 0, .28, 100], [62, .3, .28, 95], [64, .6, .5, 110], [62, 1.1, .2, 90], [60, 1.3, .28, 100], [57, 1.6, .5, 105], [60, 2.1, .28, 95], [62, 2.4, .28, 100], [64, 2.7, .28, 110], [67, 3, 1.4, 120]],
 };
 const FRASE_PADRAO = [[60, 0, .5, 100], [64, .5, .5, 90], [67, 1, .5, 100], [72, 1.5, 1.5, 110], [60, 3, 1.5, 90], [64, 3, 1.5, 90], [67, 3, 1.5, 90]];
 
@@ -452,16 +476,32 @@ const PADRAO_KIT = (() => {
   return ev;
 })();
 
+// baião, 4 compassos de 2/4 (8 semicolcheias cada): zabumba grave no 1 e no "e" do 2, bacalhau respondendo,
+// triângulo fechado em toda semicolcheia com o aberto nas acentuadas; no fim pandeiro, agogô e ganzá entram
+const PADRAO_FORRO = (() => {
+  const ev = [];
+  for (let c = 0; c < 8; c++) {
+    const b = c * 8;
+    ev.push([0, b, 120], [0, b + 3, 105], [1, b + 2, 85], [1, b + 5, 80], [1, b + 6, 95]);
+    for (let s = 0; s < 8; s++) ev.push([s === 2 || s === 6 ? 2 : 3, b + s, s % 2 === 0 ? 95 : 70]);
+    if (c >= 4) ev.push([4, b, 100], [4, b + 4, 90], [5, b + 2, 85], [5, b + 6, 90]);
+    if (c >= 6) ev.push([6, b + 1, 90], [6, b + 4, 100], [7, b + 2, 80], [7, b + 6, 85]);
+  }
+  ev.push([0, 64, 120], [2, 64, 110], [6, 64, 100]);
+  return ev;
+})();
+
 async function gravarDemoKit(i = 0, bpm = 120) {
   const k = KITS[i]; if (!k) throw new Error('kit ' + i);
   const taxa = 44100, segundos = 10, off = new OfflineAudioContext(1, taxa * segundos, taxa);
   const motor = criarMotor(off);
   motor.bateria.definirKit(i);
   const semi = 60 / bpm / 4;
-  for (const [peca, t, vel] of PADRAO_KIT) motor.bateria.bater(peca, vel, 0.05 + t * semi);
+  const padrao = k.nome === 'Forró' ? PADRAO_FORRO : PADRAO_KIT;
+  for (const [peca, t, vel] of padrao) motor.bateria.bater(peca, vel, 0.05 + t * semi);
   const buffer = await off.startRendering();
   const wav = paraWav(buffer);
-  const nome = `kit-${k.nome.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.wav`;
+  const nome = `kit-${k.nome.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-')}.wav`;
   const r = await fetch(`/gravar?nome=${encodeURIComponent(nome)}`, { method: 'POST', body: wav });
   let pico = 0; for (const x of buffer.getChannelData(0)) { const a = Math.abs(x); if (a > pico) pico = a; }
   return { nome, bytes: wav.size, pico: +pico.toFixed(3), resposta: r.status };

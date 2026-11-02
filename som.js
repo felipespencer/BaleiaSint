@@ -64,6 +64,7 @@ export function criarSom() {
     pad: (indice, vel) => motor?.pad(indice, vel),
     bend: (valor) => s()?.bend((valor / 8192) * 200),
     mod: (valor) => s()?.mod(valor / 127),
+    brilho: (valor) => s()?.brilho(valor / 127),
     knob: (indice, valor) => s()?.definirParametro(PARAMETROS[indice], valor / 127),
     definirTimbre: (i) => s()?.definirTimbre(i) ?? false,
     definirKit: (i) => motor?.bateria.definirKit(i) ?? false,

@@ -15,7 +15,7 @@ sintetizadores clássicos e os pads tocam 808 e 909. Segundo marco: a drum machi
 
 **v0.1 Tocar** (v0.1.0)
 Status: Em andamento
-Fases: 4 de 4 concluídas (marco pendente da escuta do Felipe)
+Fases: 4 de 5 concluídas (Fase 5 acrescentada em 2026-10-28 a pedido do Felipe; marco pendente da escuta dele)
 
 ## Fases
 
@@ -25,6 +25,7 @@ Fases: 4 de 4 concluídas (marco pendente da escuta do Felipe)
 | 2 | Timbres clássicos nas teclas | 2 | Concluída | 2026-10-28 |
 | 3 | Bateria nos pads | 2 | Concluída | 2026-10-28 |
 | 4 | Acabamento | 1 | Concluída | 2026-10-28 |
+| 5 | Estilos: forró, cumbia e samba | 4 | Planejando | — |
 
 ## Detalhe das fases
 
@@ -90,10 +91,38 @@ provar o caminho MIDI → tela → áudio.
 **Planos:**
 - [x] 04-01: Acabamento (2026-10-28); publicação no GitHub fica com o Felipe
 
+### Fase 5: Estilos: forró, cumbia e samba
+
+**Objetivo:** tocar forró, cumbia e samba (e suas variações) com os instrumentos certos nas teclas e nos pads.
+A pessoa escolhe um **estilo** pronto (um clique põe o timbre nas teclas e o kit nos pads) ou **monta**: qualquer
+timbre com qualquer kit, e um kit próprio escolhendo a peça de cada pad.
+**Depende de:** Fases 2, 3 e 4 (motores e persistência)
+**Pesquisa:** pouca (acústica de cada instrumento vira números na receita)
+
+**Escopo:**
+- Teclas, banco 2 "Brasil e América Latina": Sanfona, Pífano, Acordeón vallenato, Gaita colombiana, Guitarra
+  chicha, Órgão sonidero, Cavaquinho, Violão de 7 cordas
+- Pads, kits 3–5: Forró (zabumba, bacalhau, triângulo aberto/fechado, pandeiro, agogô, ganzá), Cumbia (tambora,
+  aro, llamador, alegre aberto/tapado, guacharaca, maracón, campana), Samba (surdo grave/resposta, caixa, repique,
+  tamborim, pandeiro, agogô, cuíca)
+- Motores ganham o que falta: ruído com envelope (sopro, fole, unha) e envelope de altura no sintetizador;
+  membrana, metal, chocalho, raspador e fricção na bateria
+- Faixa "Estilos" com as variações (forró pé-de-serra, de pífano, eletrônico; cumbia colombiana, chicha,
+  sonidera; samba de roda, partido-alto, bossa): clique escolhe timbre + kit e mostra o BPM típico
+- Kit montado: escolher a peça de cada pad entre todas as peças de todos os kits; guardado entre sessões
+- LEIA-ME e selftest atualizados; demo WAV por instrumento e por estilo
+
+**Planos:**
+- [ ] 05-01: Forró — motores (ruído, altura; membrana, metal, chocalho), Sanfona, Pífano, kit Forró, banco 2 na tela
+- [ ] 05-02: Cumbia — Acordeón vallenato, Gaita, Guitarra chicha, Órgão sonidero, kit Cumbia (raspador)
+- [ ] 05-03: Samba — Cavaquinho, Violão de 7, kit Samba (fricção da cuíca)
+- [ ] 05-04: Estilos na tela, kit montado pad a pad, LEIA-ME
+
 ## Marcos futuros
 
 - **v0.2 Drum machine:** sequenciador de 16 passos nos pads (banco A + B), tempo com TAP, gravação ao vivo, swing.
+- **Ideia anotada:** outros estilos no mesmo molde (chacarera e zamba argentinas, música andina com quena, zampoña e charango, candombe uruguaio).
 
 ---
 *Criado: 2026-10-27*
-*Última atualização: 2026-10-27*
+*Última atualização: 2026-10-28*
