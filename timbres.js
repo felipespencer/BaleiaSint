@@ -16,7 +16,7 @@ export const paraReal = (chave, x) => ESCALAS[chave].real(clamp01(x));
 export const deReal = (chave, v) => clamp01(ESCALAS[chave].norm(v));
 
 // Bancos da faixa de timbres: 8 casas cada, índice global = de + casa. PROG CHANGE n escolhe o índice global n.
-export const BANCOS = [{ nome: 'Clássicos', de: 0 }, { nome: 'Brasil e América Latina', de: 8 }, { nome: 'Games anos 90', de: 14 }];
+export const BANCOS = [{ nome: 'Clássicos', de: 0 }, { nome: 'Brasil e América Latina', de: 8 }, { nome: 'Games anos 90', de: 14 }, { nome: 'Samba', de: 22 }];
 
 export const TIMBRES = [
   {
@@ -268,7 +268,7 @@ export const TIMBRES = [
     chorus: 0.15, saturacao: 0,
     eco: { tempo: 0.3, realimentacao: 0.42, nivel: 0.38 },
     velocidade: { amp: 0.7, filtro: 0.6 },
-    ganho: 0.85,
+    ganho: 1.7,
   },
   {
     nome: 'Flauta SNES', descricao: 'flauta de cartucho: sample curto e abafado, vibrato de loop e eco',
@@ -284,7 +284,7 @@ export const TIMBRES = [
     chorus: 0, saturacao: 0,
     eco: { tempo: 0.24, realimentacao: 0.35, nivel: 0.3 },
     velocidade: { amp: 0.5, filtro: 0.3 },
-    ganho: 0.9,
+    ganho: 1,
   },
   {
     nome: 'Cordas SNES', descricao: 'cordas de RPG: serras detonadas e bem abafadas, entrada lenta e eco',
@@ -339,7 +339,7 @@ export const TIMBRES = [
     lfo: { freq: 6, vibrato: 0 },
     chorus: 0, saturacao: 0,
     velocidade: { amp: 0.25, filtro: 0 },
-    ganho: 0.6,
+    ganho: 1.7,
   },
   {
     nome: 'Baixo Mega Drive', descricao: 'baixo FM de 16 bits: dois operadores, estalo metálico no ataque',
@@ -358,6 +358,38 @@ export const TIMBRES = [
     velocidade: { amp: 0.6, filtro: 0 },
     mono: true, glide: 0,
     ganho: 0.75,
+  },
+  {
+    nome: 'Cavaquinho', descricao: 'quatro cordas de aço curtas: ataque de palheta, muito brilho e queda rápida',
+    osciladores: [
+      { tipo: 'sawtooth', oitava: 1, detune: -3, nivel: 0.4 },
+      { tipo: 'square', oitava: 1, detune: 4, nivel: 0.16 },
+      { tipo: 'triangle', oitava: 0, detune: 0, nivel: 0.28 },
+    ],
+    ruido: { filtro: 'highpass', freq: 3500, q: 0.7, acompanhaTeclado: 0, nivel: 0.05, env: { a: 0.001, d: 0.02, s: 0, r: 0.02 } },
+    filtro: { tipo: 'lowpass', corte: 1800, ressonancia: 2, polos: 2, envQuantidade: 5500, acompanhaTeclado: 0.6 },
+    envFiltro: { a: 0.001, d: 0.09, s: 0.1, r: 0.08 },
+    envAmp: { a: 0.001, d: 0.42, s: 0, r: 0.12 },
+    lfo: { freq: 5, vibrato: 0 },
+    chorus: 0.1, saturacao: 0.05,
+    velocidade: { amp: 0.85, filtro: 0.8 },
+    ganho: 1.2,
+  },
+  {
+    nome: 'Violão de 7', descricao: 'violão de sete cordas de nylon: corpo grave e redondo, baixarias com a corda de dó',
+    osciladores: [
+      { tipo: 'triangle', oitava: 0, detune: 0, nivel: 0.6 },
+      { tipo: 'sawtooth', oitava: 0, detune: 2, nivel: 0.14 },
+      { tipo: 'sine', oitava: -1, detune: 0, nivel: 0.22 },
+    ],
+    ruido: { filtro: 'bandpass', freq: 2500, q: 1, acompanhaTeclado: 0, nivel: 0.025, env: { a: 0.001, d: 0.015, s: 0, r: 0.02 } },
+    filtro: { tipo: 'lowpass', corte: 1100, ressonancia: 1, polos: 2, envQuantidade: 2200, acompanhaTeclado: 0.5 },
+    envFiltro: { a: 0.001, d: 0.14, s: 0.15, r: 0.15 },
+    envAmp: { a: 0.002, d: 1.1, s: 0, r: 0.25 },
+    lfo: { freq: 5, vibrato: 0 },
+    chorus: 0.08, saturacao: 0,
+    velocidade: { amp: 0.8, filtro: 0.6 },
+    ganho: 1.2,
   },
 ];
 

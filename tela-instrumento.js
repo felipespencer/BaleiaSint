@@ -833,9 +833,9 @@ export function ligarInstrumento({ $, midi, mapa, deducao, estado, som, marcar }
   /** Sons de partida: o banco de games renderizado aqui mesmo, para o instrumento nunca abrir mudo. */
   const TAXA_PARTIDA = 48000, NOTA_PARTIDA = 60;
   async function semear() {
-    const banco = BANCOS[BANCOS.length - 1];
+    const k = BANCOS.findIndex((b) => b.nome.startsWith('Games'));
     let primeiro = null;
-    for (let i = banco.de; i < TIMBRES.length; i++) {
+    for (let i = BANCOS[k].de; i < (BANCOS[k + 1]?.de ?? TIMBRES.length); i++) {
       const off = new OfflineAudioContext(1, TAXA_PARTIDA * 4, TAXA_PARTIDA), motor = criarMotor(off);
       motor.sintetizador.definirTimbre(i);
       motor.sintetizador.tocar(NOTA_PARTIDA, 100, 0.005);

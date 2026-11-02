@@ -102,3 +102,13 @@ body.aprendendo .leitura span { padding: 0 4px; }
 .knob { cursor: ns-resize; touch-action: none; } .pad, .teclado { touch-action: none; user-select: none; }
 .preta { pointer-events: auto; }
 .branca.noArp, .preta.noArp { box-shadow: inset 0 -8px 0 var(--verde); }
+
+/* estilos e kit montado */
+.estilos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.estilo { background: var(--botao); border: 1px solid var(--borda); border-radius: 6px; padding: 6px 10px; text-align: left; cursor: pointer; }
+.estilo small { display: block; color: var(--fraco); font-size: 10px; }
+.estilo.ativo { border-color: var(--aceso); box-shadow: inset 0 0 0 1px var(--aceso); }
+.montado { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.montado[hidden] { display: none; }
+.montado label { display: flex; flex-direction: column; gap: 2px; font-size: 10px; color: var(--fraco); }
+.montado select { background: var(--botao); color: var(--texto); border: 1px solid var(--borda); border-radius: 6px; padding: 5px; font: inherit; }

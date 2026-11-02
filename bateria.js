@@ -3,7 +3,7 @@ import { KITS, METAL_808, METAL_909 } from './kits.js';
 
 const MIN = 0.0001;
 // compensação de nível por tipo: as peças metálicas e de ruído saem muito mais baixas dos filtros
-const COMPENSACAO = { bumbo: 1, tom: 1, caixa: 14, palmas: 9, chimbal: 30, prato: 6, ride: 6, crash: 6, cowbell: 7, membrana: 1, metal: 2.5, chocalho: 4.5, raspador: 4.5 };
+const COMPENSACAO = { friccao: 4, bumbo: 1, tom: 1, caixa: 14, palmas: 9, chimbal: 30, prato: 6, ride: 6, crash: 6, cowbell: 7, membrana: 1, metal: 2.5, chocalho: 4.5, raspador: 4.5 };
 
 export function criarBateria(ctx, destino, kits = KITS) {
   let kitAtual = 0;
@@ -183,6 +183,19 @@ export function criarBateria(ctx, destino, kits = KITS) {
           ganho.gain.setTargetAtTime(amp * 0.6, t2, 0.004);
           ganho.gain.setTargetAtTime(MIN, t2 + 0.012, dec(p.decaimento) / 4);
         }
+        break;
+      }
+      // fricção (cuíca): tom de vareta que sobe e volta, passando por uma ressonância da pele
+      case 'friccao': {
+        dur = dec(p.decaimento) * 1.6 + 0.12;
+        const o = osc('sawtooth', p.freqIni * afin, quando, dur), fb = filtro('bandpass', p.bp * (0.6 + 0.8 * aj.tom), p.q || 4);
+        o.frequency.setValueAtTime(p.freqIni * afin, quando);
+        o.frequency.exponentialRampToValueAtTime(p.freqFim * afin, quando + p.queda);
+        o.frequency.exponentialRampToValueAtTime(p.freqIni * 0.8 * afin, quando + dur);
+        o.connect(fb); fb.connect(ganho); fontes.push(o); nos.push(fb);
+        ganho.gain.setValueAtTime(MIN, quando);
+        ganho.gain.linearRampToValueAtTime(amp, quando + 0.015);
+        ganho.gain.setTargetAtTime(MIN, quando + p.queda, dec(p.decaimento) / 3);
         break;
       }
       // raspador (guacharaca): ruído em banda que pulsa a cada dente; a afinação muda a velocidade da raspada

@@ -1,7 +1,7 @@
 # MPK mini
 
 Instrumento para a Akai MPK mini 3: uma página no Chrome que recebe a controladora por Web MIDI e toca por Web Audio.
-Teclas com 8 sintetizadores clássicos, 6 de forró e cumbia e 8 de games dos anos 90, pads com kits 808, 909, Forró e Cumbia, tudo sintetizado, e um sampler para os seus próprios sons, sem instalar nada
+Teclas com 8 sintetizadores clássicos, 6 de forró e cumbia, 8 de games dos anos 90 e 2 de samba, pads com kits 808, 909, Forró, Cumbia, Samba e um que você monta, tudo sintetizado, e um sampler para os seus próprios sons, sem instalar nada
 além do Node.
 
 ## Abrir
@@ -70,6 +70,10 @@ Para trocar pela MPK: aperte **CC** e bata no pad do número. Ou clique na faixa
 Peças, do pad 1 ao 8: bumbo, caixa, palmas, chimbal fechado, chimbal aberto, tom, cowbell (808) ou ride (909),
 prato (808) ou crash (909). O chimbal fechado cala o aberto. FULL LEVEL e NOTE REPEAT da MPK funcionam normalmente.
 
+## Estilos e kit Montado
+
+A faixa **Estilos** escolhe timbre e kit de uma vez e mostra o BPM típico: forró, cumbia, samba e games. No kit **Montado**, cada pad toca a peça que você escolher, de qualquer kit; a escolha fica guardada.
+
 ## Knobs
 
 Os knobs seguem a última coisa tocada:
@@ -113,7 +117,7 @@ No navegador, com o som ligado: `mpk.gravarDemos()` grava um WAV por timbre em `
 
 `index.html`, `estilo.css`, `app.js` (tela e ligação), `midi.js`, `mensagens.js`, `mapa.js`, `deducao.js`
 (controladora), `som.js` (mestre, limitador), `sintetizador.js` + `timbres.js` (teclas), `bateria.js` + `kits.js`
-(pads), `tela-instrumento.js` + `instrumento.css` + `sampler.js` + `sampler-calculos.js` + `biblioteca.js` + `forja.js` + `ondas.js` + `efeitos.js` (instrumento), `estado.js` (persistência), `servir.mjs` (servidor), `tools/selftest.mjs`, `maquete.html` (a maquete
+(pads), `tela-instrumento.js` + `instrumento.css` + `sampler.js` + `sampler-calculos.js` + `biblioteca.js` + `forja.js` + `ondas.js` + `efeitos.js` (instrumento), `estilos.js` (estilos prontos), `estado.js` (persistência), `servir.mjs` (servidor), `tools/selftest.mjs`, `maquete.html` (a maquete
 aprovada), `.paul/` (plano do projeto).
 
 ## Publicar no GitHub

@@ -4,6 +4,7 @@ import { decodificar, nomeDaNota } from '../mensagens.js';
 import { criarMapa, PADRAO } from '../mapa.js';
 import { criarDeducao } from '../deducao.js';
 import { forjar, estimarAltura, midiDe, escolherPar, nomeForjado, paraWav, sorteador, fft } from '../forja.js';
+import { ESTILOS, resolverEstilo } from '../estilos.js';
 import { ONDAS, harmonicos, cicloDaOnda, terreno, esticar, fatiar, notasDoArp, ACORDES, TEXTURAS, gerarTextura, PRESETS_FABRICA, DIVISOES, MODOS_ARP } from '../ondas.js';
 import { taxaDaNota, processarCanais, ganhoNormalizar, picosDaOnda, CONTROLES, MAPA_K, deKnob, paraKnob, validarInstrumento, padraoInstrumento, nomeNota, lerTaxa, aparar } from '../sampler-calculos.js';
 
@@ -115,8 +116,9 @@ conferir('parâmetros iniciais têm as 8 chaves', Object.keys(parametrosIniciais
 conferir('escala do corte ida e volta', Math.round(paraReal('corte', deReal('corte', 1200))), 1200);
 conferir('escala do ataque ida e volta', +paraReal('ataque', deReal('ataque', 0.5)).toFixed(3), 0.5);
 conferir('Baixo Moog é mono', TIMBRES[0].mono, true);
-conferir('22 timbres em 3 bancos', [TIMBRES.length, BANCOS.length, BANCOS[1].de, BANCOS[2].de], [22, 3, 8, 14]);
-conferir('banco de games tem as 8 casas', TIMBRES.slice(14).map((t) => t.nome), ['Ocarina', 'Harpa de fada', 'Flauta SNES', 'Cordas SNES', 'Fanfarra', 'Coral de templo', 'Pulso Game Boy', 'Baixo Mega Drive']);
+conferir('24 timbres em 4 bancos', [TIMBRES.length, BANCOS.length, BANCOS[1].de, BANCOS[2].de, BANCOS[3].de], [24, 4, 8, 14, 22]);
+conferir('samba no banco 4', TIMBRES.slice(22).map((t) => t.nome), ['Cavaquinho', 'Violão de 7']);
+conferir('banco de games tem as 8 casas', TIMBRES.slice(14, 22).map((t) => t.nome), ['Ocarina', 'Harpa de fada', 'Flauta SNES', 'Cordas SNES', 'Fanfarra', 'Coral de templo', 'Pulso Game Boy', 'Baixo Mega Drive']);
 conferir('eco fora de faixa é pego', validar({ ...TIMBRES[14], nome: 'z', eco: { tempo: 2, realimentacao: 1, nivel: 2 } }).length, 3);
 conferir('cada banco tem até 8 casas', BANCOS.every((b, k) => (BANCOS[k + 1]?.de ?? TIMBRES.length) - b.de <= 8), true);
 conferir('Sanfona e Pífano no banco 2', [TIMBRES[8].nome, TIMBRES[9].nome], ['Sanfona', 'Pífano']);
@@ -127,12 +129,23 @@ conferir('ruído e envTom válidos passam', validar({ ...TIMBRES[7], nome: 'y', 
 conferir('Lead 303 é mono com glide', [TIMBRES[4].nome, TIMBRES[4].mono, TIMBRES[4].glide > 0], ['Lead 303', true, true]);
 
 /* ---- kits.js ---- */
-const { KITS, validarKit } = await import('../kits.js');
+const { KITS, validarKit, MONTADO, MONTADO_PADRAO, validarMontado, montarKit } = await import('../kits.js');
 conferir('kits com nomes únicos', new Set(KITS.map((k) => k.nome)).size, KITS.length);
 for (const k of KITS) conferir(`kit válido: ${k.nome}`, validarKit(k), []);
 conferir('kit inválido é pego', validarKit({ nome: 'x', pecas: [] }).length > 0, true);
 conferir('808 tem choke no chimbal fechado', KITS[0].pecas[3].choke && KITS[0].pecas[3].grupo === KITS[0].pecas[4].grupo, true);
-conferir('4 kits: 808, 909, Forró e Cumbia', KITS.map((k) => k.nome), ['808', '909', 'Forró', 'Cumbia']);
+conferir('6 kits', KITS.map((k) => k.nome), ['808', '909', 'Forró', 'Cumbia', 'Samba', 'Montado']);
+conferir('Samba: cuíca é fricção', KITS[4].pecas[7].tipo, 'friccao');
+conferir('fricção inválida é pega', validarKit({ nome: 'x', pecas: Array.from({ length: 8 }, (_, i) => ({ nome: `p${i}`, tipo: 'friccao', freqIni: 500, freqFim: 300, queda: 0.1, decaimento: 0.2, bp: 900, nivel: 1 })) }).length, 8);
+conferir('Montado de partida válido', validarKit(KITS[MONTADO]), []);
+conferir('Montado recusa par inexistente', validarMontado([[99, 0], [0, 99], [MONTADO, 0], [2, 3]]).slice(0, 4), [MONTADO_PADRAO[0], MONTADO_PADRAO[1], MONTADO_PADRAO[2], [2, 3]]);
+conferir('Montado de lixo vira partida', validarMontado('x'), MONTADO_PADRAO);
+conferir('montar põe a peça escolhida', montarKit([[2, 0], ...MONTADO_PADRAO.slice(1)]).pecas[0].nome, 'Zabumba');
+montarKit(MONTADO_PADRAO);
+conferir('Montado aceita peça repetida', validarKit(montarKit(Array(8).fill([0, 0]))), []);
+montarKit(MONTADO_PADRAO);
+conferir('estilos resolvem timbre e kit', ESTILOS.every((e) => resolverEstilo(e, TIMBRES, KITS)), true);
+conferir('estilo inexistente é null', resolverEstilo({ timbre: 'x', kit: 'y' }, TIMBRES, KITS), null);
 conferir('Cumbia: guacharaca é raspador e o alegre tapado cala o aberto', [KITS[3].pecas[5].tipo, KITS[3].pecas[4].choke, KITS[3].pecas[4].grupo === KITS[3].pecas[3].grupo], ['raspador', true, true]);
 conferir('raspador inválido é pego', validarKit({ nome: 'r', pecas: Array.from({ length: 8 }, (_, i) => ({ nome: 'p' + i, tipo: 'raspador', bp: 10, dentes: 1, duracao: 0, nivel: 1 })) }).length, 8);
 conferir('Forró: 8 peças com os tipos novos', KITS[2].pecas.map((p) => p.tipo), ['membrana', 'membrana', 'metal', 'metal', 'membrana', 'chocalho', 'metal', 'chocalho']);
@@ -161,7 +174,7 @@ const b2 = validarEstado({ timbre: 9, kit: 2 }, TIMBRES.length, KITS.length);
 const armazem2 = { dados: {}, getItem(k) { return this.dados[k] ?? null; }, setItem(k, v) { this.dados[k] = v; } };
 guardar(armazem2, { timbre: 9, kit: 2 }, TIMBRES.length, KITS.length);
 conferir('guardar com 10 timbres e 3 kits não zera o banco 2', (() => { const v = carregar(armazem2, TIMBRES.length, KITS.length); return [v.timbre, v.kit]; })(), [9, 2]);
-conferir('timbre do banco 2 e kit 3 voltam', [b2.timbre, b2.kit, b2.parametros.length, b2.ajustes.length], [9, 2, 22, 4]);
+conferir('timbre do banco 2 e kit 3 voltam', [b2.timbre, b2.kit, b2.parametros.length, b2.ajustes.length], [9, 2, 24, 6]);
 arm2.setItem('mpk.estado', '{nao e json'); conferir('json quebrado → null', carregar(arm2), null);
 apagar(arm2); conferir('apagar limpa', carregar(arm2), null);
 

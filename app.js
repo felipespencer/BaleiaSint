@@ -7,7 +7,8 @@ import { ligarTela } from './tela.js';
 import { ligarInstrumento } from './tela-instrumento.js';
 import { descrever, nomeDaNota } from './mensagens.js';
 import { TIMBRES, BANCOS, PARAMETROS, ROTULOS } from './timbres.js';
-import { KITS } from './kits.js';
+import { KITS, MONTADO, montarKit, validarMontado } from './kits.js';
+import { ESTILOS, resolverEstilo } from './estilos.js';
 import { guardar, carregar, apagar } from './estado.js';
 
 const $ = (id) => document.getElementById(id);
@@ -19,6 +20,9 @@ const ORDEM_PADS = [4, 5, 6, 7, 0, 1, 2, 3];      // PAD 5–8 em cima, PAD 1–
 const FLASH_PAD = 90;                              // ms mínimos com o pad aceso na tela
 
 const mapa = criarMapa(PADRAO, window.localStorage);
+const CHAVE_MONTADO = 'mpk.kitMontado';
+let montado = (() => { try { return validarMontado(JSON.parse(window.localStorage.getItem(CHAVE_MONTADO))); } catch { return validarMontado(null); } })();
+montarKit(montado);     // antes de qualquer motor nascer: a bateria lê as peças de KITS
 const salvo = carregar(window.localStorage, TIMBRES.length, KITS.length);
 const deducao = criarDeducao({ programa: mapa.programa(), canalPads: mapa.mapa.pads.canal });
 const som = criarSom();
@@ -120,7 +124,7 @@ const timbreEls = [];                 // índice global → casa na faixa
     const linha = document.createElement('div'); linha.className = 'banco';
     linha.innerHTML = `<div class="banco-nome">${b.nome}</div><div class="timbres"></div>`;
     const grade = linha.querySelector('.timbres');
-    const casas = BANCOS[k + 1] ? BANCOS[k + 1].de - b.de : 8;   // um banco termina onde o próximo começa
+    const casas = (BANCOS[k + 1]?.de ?? TIMBRES.length) - b.de;   // um banco termina onde o próximo começa
     for (let c = 0; c < casas; c++) {
       const i = b.de + c, t = TIMBRES[i], el = document.createElement('div');
       el.className = 'timbre' + (t ? '' : ' vazio'); el.dataset.timbre = i;
@@ -143,6 +147,43 @@ const kitEls = [];
     raiz.appendChild(el); kitEls.push(el);
   }
 })();
+
+/* ---------- estilos e kit montado ---------- */
+const estiloEls = ESTILOS.map((e) => resolverEstilo(e, TIMBRES, KITS)).filter(Boolean).map((e) => {
+  const el = document.createElement('button');
+  el.type = 'button'; el.className = 'estilo';
+  el.innerHTML = `<small>${e.familia}</small>${e.nome}`;
+  el.addEventListener('click', () => {
+    escolherTimbre(e.indiceTimbre); escolherKit(e.indiceKit);
+    estiloAtual = e; $('estilo-bpm').textContent = `· ${e.familia} ${e.nome}: ${e.bpm} BPM`;
+    marcar();
+  });
+  $('estilos').appendChild(el);
+  return { el, e };
+});
+let estiloAtual = null;
+(function construirMontado() {
+  const raiz = $('montado');
+  for (let i = 0; i < 8; i++) {
+    const rot = document.createElement('label'); rot.textContent = `Pad ${i + 1}`;
+    const sel = document.createElement('select'); sel.id = `montado-${i}`; sel.setAttribute('aria-label', `peça do pad ${i + 1}`);
+    KITS.forEach((k, ki) => {
+      if (ki === MONTADO) return;
+      const g = document.createElement('optgroup'); g.label = k.nome;
+      k.pecas.forEach((p, pi) => { const o = document.createElement('option'); o.value = `${ki}:${pi}`; o.textContent = p.nome; g.appendChild(o); });
+      sel.appendChild(g);
+    });
+    sel.value = montado[i].join(':');
+    sel.addEventListener('change', () => {
+      montado[i] = sel.value.split(':').map(Number);
+      montarKit(montado);
+      try { window.localStorage.setItem(CHAVE_MONTADO, JSON.stringify(montado)); } catch { /* sem espaço */ }
+      if (som.bateria && estado.kit === MONTADO) som.pad(i, 100);    // ouve na hora o que escolheu
+    });
+    rot.appendChild(sel); raiz.appendChild(rot);
+  }
+})();
+function pintarMontado() { $('montado').hidden = estado.kit !== MONTADO; }
 
 function escolherKit(i) {
   if (!KITS[i] || i === estado.kit) return;
@@ -338,6 +379,8 @@ function sub(id, s, aceso, classe = 'aceso') {
 function pintar() {
   requestAnimationFrame(pintar);
   instrumento.pintar();
+  pintarMontado();
+  for (const { el, e } of estiloEls) el.classList.toggle('ativo', e.indiceTimbre === estado.timbre && e.indiceKit === estado.kit);
   const agora = performance.now();
   const flashVivo = [...estado.padsFlash.values()].some((t) => agora - t < FLASH_PAD + 20);
   if (!sujo && !flashVivo && !som.ligado) return;
@@ -439,6 +482,8 @@ const FRASES = {
   'Brass': [[55, 0, .4, 110], [55, .5, .4, 100], [60, 1, .9, 120], [59, 2, .4, 100], [60, 2.5, .4, 105], [62, 3, 1.5, 120], [50, 3, 1.5, 110], [55, 3, 1.5, 100]],
   'Pluck': [[60, 0, .3, 100], [64, .2, .3, 90], [67, .4, .3, 110], [72, .6, .3, 95], [67, .8, .3, 85], [64, 1, .3, 100], [60, 1.2, .3, 90], [62, 1.5, .3, 105], [65, 1.7, .3, 95], [69, 1.9, .3, 110], [74, 2.1, .3, 100], [69, 2.3, .3, 90], [65, 2.5, .3, 95], [62, 2.7, .3, 85], [60, 3.1, 1.5, 120], [64, 3.1, 1.5, 110], [67, 3.1, 1.5, 115]],
   // baião em Lá menor: melodia e, no fim, o acorde com baixo
+  'Cavaquinho': [[67, 0, .12, 110], [72, .15, .12, 100], [76, .3, .12, 105], [79, .45, .25, 115], [76, .75, .12, 95], [72, .9, .12, 100], [69, 1.05, .25, 105], [72, 1.4, .5, 110]],
+  'Violão de 7': [[43, 0, .3, 110], [48, .35, .3, 100], [52, .7, .3, 100], [55, 1.05, .3, 105], [53, 1.4, .3, 100], [52, 1.75, .3, 100], [50, 2.1, .3, 95], [48, 2.45, .8, 110]],
   'Ocarina': [[72, 0, .42, 95], [76, .45, .42, 100], [79, .9, .85, 105], [76, 1.8, .3, 95], [74, 2.15, .3, 95], [72, 2.5, 1.2, 100]],
   'Harpa de fada': [[60, 0, 1, 90], [64, .12, 1, 90], [67, .24, 1, 95], [72, .36, 1, 95], [76, .48, 1, 100], [79, .6, 1, 100], [84, .72, 1.4, 105], [79, 1.8, 1, 90], [76, 1.95, 1, 90], [72, 2.1, 1.5, 95]],
   'Flauta SNES': [[69, 0, .6, 95], [72, .65, .3, 95], [74, 1, .6, 100], [76, 1.65, 1.2, 105], [74, 3, .3, 90], [72, 3.35, .9, 95]],
