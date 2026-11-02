@@ -16,7 +16,7 @@ export const paraReal = (chave, x) => ESCALAS[chave].real(clamp01(x));
 export const deReal = (chave, v) => clamp01(ESCALAS[chave].norm(v));
 
 // Bancos da faixa de timbres: 8 casas cada, índice global = de + casa. PROG CHANGE n escolhe o índice global n.
-export const BANCOS = [{ nome: 'Clássicos', de: 0 }, { nome: 'Brasil e América Latina', de: 8 }];
+export const BANCOS = [{ nome: 'Clássicos', de: 0 }, { nome: 'Brasil e América Latina', de: 8 }, { nome: 'Games anos 90', de: 14 }];
 
 export const TIMBRES = [
   {
@@ -239,6 +239,126 @@ export const TIMBRES = [
     velocidade: { amp: 0.2, filtro: 0 },
     ganho: 0.6,
   },
+  {
+    nome: 'Ocarina', descricao: 'ocarina de jogo de aventura: quase seno puro, sopro leve, entrada com scoop e eco',
+    osciladores: [
+      { tipo: 'sine', oitava: 0, detune: 0, nivel: 0.8 },
+      { tipo: 'triangle', oitava: 0, detune: 0, nivel: 0.12 },
+      { tipo: 'sine', oitava: 1, detune: 0, nivel: 0.05 },
+    ],
+    ruido: { filtro: 'bandpass', freq: 1500, q: 1.5, acompanhaTeclado: 1, nivel: 0.07, env: { a: 0.02, d: 0.2, s: 0.5, r: 0.08 } },
+    envTom: { inicio: -35, tempo: 0.07 },
+    filtro: { tipo: 'lowpass', corte: 3500, ressonancia: 0.7, polos: 2, envQuantidade: 0, acompanhaTeclado: 0.5 },
+    envFiltro: { a: 0.01, d: 0.1, s: 1, r: 0.1 },
+    envAmp: { a: 0.035, d: 0.2, s: 0.9, r: 0.12 },
+    lfo: { freq: 5, vibrato: 7 },
+    chorus: 0, saturacao: 0,
+    eco: { tempo: 0.27, realimentacao: 0.35, nivel: 0.3 },
+    velocidade: { amp: 0.5, filtro: 0 },
+    mono: true, glide: 0.02,
+    ganho: 0.9,
+  },
+  {
+    nome: 'Harpa de fada', descricao: 'harpa de 16 bits: corda beliscada abafada, queda longa e eco largo',
+    aditivo: { harmonicos: [0, 1, 0.55, 0.3, 0.16, 0.1, 0.05, 0.03] },
+    filtro: { tipo: 'lowpass', corte: 1300, ressonancia: 0.7, polos: 2, envQuantidade: 3000, acompanhaTeclado: 0.6 },
+    envFiltro: { a: 0.001, d: 0.25, s: 0.1, r: 0.3 },
+    envAmp: { a: 0.002, d: 1.6, s: 0, r: 0.7 },
+    lfo: { freq: 5, vibrato: 0 },
+    chorus: 0.15, saturacao: 0,
+    eco: { tempo: 0.3, realimentacao: 0.42, nivel: 0.38 },
+    velocidade: { amp: 0.7, filtro: 0.6 },
+    ganho: 0.85,
+  },
+  {
+    nome: 'Flauta SNES', descricao: 'flauta de cartucho: sample curto e abafado, vibrato de loop e eco',
+    osciladores: [
+      { tipo: 'triangle', oitava: 0, detune: 0, nivel: 0.65 },
+      { tipo: 'sine', oitava: 1, detune: 0, nivel: 0.18 },
+    ],
+    ruido: { filtro: 'bandpass', freq: 2000, q: 1.2, acompanhaTeclado: 1, nivel: 0.1, env: { a: 0.03, d: 0.15, s: 0.35, r: 0.08 } },
+    filtro: { tipo: 'lowpass', corte: 2300, ressonancia: 0.8, polos: 2, envQuantidade: 300, acompanhaTeclado: 0.4 },
+    envFiltro: { a: 0.04, d: 0.2, s: 0.7, r: 0.1 },
+    envAmp: { a: 0.05, d: 0.2, s: 0.85, r: 0.15 },
+    lfo: { freq: 5.3, vibrato: 12 },
+    chorus: 0, saturacao: 0,
+    eco: { tempo: 0.24, realimentacao: 0.35, nivel: 0.3 },
+    velocidade: { amp: 0.5, filtro: 0.3 },
+    ganho: 0.9,
+  },
+  {
+    nome: 'Cordas SNES', descricao: 'cordas de RPG: serras detonadas e bem abafadas, entrada lenta e eco',
+    osciladores: [
+      { tipo: 'sawtooth', oitava: 0, detune: -8, nivel: 0.42 },
+      { tipo: 'sawtooth', oitava: 0, detune: 8, nivel: 0.42 },
+    ],
+    filtro: { tipo: 'lowpass', corte: 1500, ressonancia: 0.7, polos: 4, envQuantidade: 300, acompanhaTeclado: 0.4 },
+    envFiltro: { a: 0.3, d: 0.5, s: 0.8, r: 0.4 },
+    envAmp: { a: 0.28, d: 0.4, s: 0.9, r: 0.5 },
+    lfo: { freq: 4.8, vibrato: 5 },
+    chorus: 0.45, saturacao: 0,
+    eco: { tempo: 0.28, realimentacao: 0.35, nivel: 0.22 },
+    velocidade: { amp: 0.3, filtro: 0.2 },
+    ganho: 0.75,
+  },
+  {
+    nome: 'Fanfarra', descricao: 'metais de abertura de jogo: serras com ataque que abre o filtro e entrada por baixo',
+    osciladores: [
+      { tipo: 'sawtooth', oitava: 0, detune: -4, nivel: 0.42 },
+      { tipo: 'sawtooth', oitava: 0, detune: 4, nivel: 0.42 },
+      { tipo: 'square', oitava: 0, detune: 0, nivel: 0.1 },
+    ],
+    envTom: { inicio: -30, tempo: 0.05 },
+    filtro: { tipo: 'lowpass', corte: 1000, ressonancia: 1, polos: 2, envQuantidade: 2200, acompanhaTeclado: 0.4 },
+    envFiltro: { a: 0.03, d: 0.25, s: 0.45, r: 0.15 },
+    envAmp: { a: 0.02, d: 0.25, s: 0.85, r: 0.15 },
+    lfo: { freq: 5.2, vibrato: 4 },
+    chorus: 0.2, saturacao: 0.12,
+    eco: { tempo: 0.25, realimentacao: 0.3, nivel: 0.2 },
+    velocidade: { amp: 0.6, filtro: 0.7 },
+    ganho: 0.7,
+  },
+  {
+    nome: 'Coral de templo', descricao: 'coro sintético de RPG: harmônicos em torno da vogal aah, entrada lenta, chorus e eco',
+    aditivo: { harmonicos: [0, 0.5, 0.75, 1, 0.8, 0.45, 0.25, 0.3, 0.2, 0.1, 0.05] },
+    filtro: { tipo: 'lowpass', corte: 2400, ressonancia: 0.7, polos: 2, envQuantidade: 0, acompanhaTeclado: 0.2 },
+    envFiltro: { a: 0.1, d: 0.2, s: 1, r: 0.4 },
+    envAmp: { a: 0.35, d: 0.4, s: 0.9, r: 0.6 },
+    lfo: { freq: 4.6, vibrato: 7 },
+    chorus: 0.8, saturacao: 0,
+    eco: { tempo: 0.32, realimentacao: 0.4, nivel: 0.3 },
+    velocidade: { amp: 0.3, filtro: 0 },
+    ganho: 0.85,
+  },
+  {
+    nome: 'Pulso Game Boy', descricao: 'canal de pulso de portátil: onda quadrada crua, queda curta e nada de eco',
+    osciladores: [{ tipo: 'square', oitava: 0, detune: 0, nivel: 0.5 }],
+    filtro: { tipo: 'lowpass', corte: 9000, ressonancia: 0.5, polos: 2, envQuantidade: 0, acompanhaTeclado: 0 },
+    envFiltro: { a: 0.001, d: 0.1, s: 1, r: 0.03 },
+    envAmp: { a: 0.001, d: 0.3, s: 0.55, r: 0.04 },
+    lfo: { freq: 6, vibrato: 0 },
+    chorus: 0, saturacao: 0,
+    velocidade: { amp: 0.25, filtro: 0 },
+    ganho: 0.6,
+  },
+  {
+    nome: 'Baixo Mega Drive', descricao: 'baixo FM de 16 bits: dois operadores, estalo metálico no ataque',
+    fm: {
+      portadoras: [{ razao: 1, detune: 0, nivel: 1 }],
+      moduladores: [
+        { razao: 1, indice: 3.2, decaimento: 0.3, sustain: 0.18 },
+        { razao: 3, indice: 0.8, decaimento: 0.06, sustain: 0 },
+      ],
+    },
+    filtro: { tipo: 'lowpass', corte: 5000, ressonancia: 0.7, polos: 2, envQuantidade: 0, acompanhaTeclado: 0 },
+    envFiltro: { a: 0.001, d: 0.1, s: 1, r: 0.05 },
+    envAmp: { a: 0.002, d: 0.6, s: 0.5, r: 0.07 },
+    lfo: { freq: 5, vibrato: 0 },
+    chorus: 0, saturacao: 0.15,
+    velocidade: { amp: 0.6, filtro: 0 },
+    mono: true, glide: 0,
+    ganho: 0.75,
+  },
 ];
 
 /** Parâmetros 0..1 iniciais de um timbre, derivados da receita (o que os knobs mostram antes de serem girados). */
@@ -283,6 +403,7 @@ export function validar(t) {
     if (!r.env) erros.push(`${t.nome}: ruido sem env`);
     else { num(r.env.a, 0, 10, `${t.nome}: ruido.env.a`); num(r.env.d, 0, 10, `${t.nome}: ruido.env.d`); num(r.env.s, 0, 1, `${t.nome}: ruido.env.s`); num(r.env.r ?? 0, 0, 10, `${t.nome}: ruido.env.r`); }
   }
+  if (t.eco) { num(t.eco.tempo, 0.02, 1, `${t.nome}: eco.tempo`); num(t.eco.realimentacao, 0, 0.9, `${t.nome}: eco.realimentacao`); num(t.eco.nivel, 0, 1, `${t.nome}: eco.nivel`); }
   if (t.envTom) { num(t.envTom.inicio, -2400, 2400, `${t.nome}: envTom.inicio`); num(t.envTom.tempo, 0.005, 5, `${t.nome}: envTom.tempo`); }
   return erros;
 }

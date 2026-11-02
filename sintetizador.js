@@ -73,6 +73,14 @@ export function criarSintetizador(ctx, destino, timbres = TIMBRES) {
     }
     const saida = ctx.createGain(); saida.gain.value = p.volume;
     entrada.connect(sat); mistura.connect(trem); trem.connect(saida); saida.connect(saidaEntrada);
+    // eco (`eco`): repetições que vão escurecendo, como o eco do SNES
+    if (t.eco) {
+      const d = ctx.createDelay(1.2); d.delayTime.value = t.eco.tempo;
+      const escuro = ctx.createBiquadFilter(); escuro.type = 'lowpass'; escuro.frequency.value = 2600; escuro.Q.value = 0.5;
+      const volta = ctx.createGain(); volta.gain.value = t.eco.realimentacao;
+      const molhado = ctx.createGain(); molhado.gain.value = t.eco.nivel;
+      mistura.connect(d); d.connect(escuro); escuro.connect(volta); volta.connect(d); escuro.connect(molhado); molhado.connect(trem);
+    }
     const b = { entrada, sat, atrasos, trem, saida };
     barramentos.set(i, b);
     aplicarModulacao(i);
