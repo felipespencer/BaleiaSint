@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>BaleiaSint Games</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&amp;family=VT323&amp;display=swap">
+<style>
+body{margin:0;background:#050605}
+button{font:inherit;cursor:pointer}
+.tt{font-family:'Silkscreen',monospace;font-size:11px;letter-spacing:.3px;color:#d6f7a0}
+.vl{font-family:'VT323',monospace;font-size:17px;color:#e8ffd0}
+.bt{font-family:'Silkscreen',monospace;font-size:10px;background:#1a211a;color:#c9e8a8;border:1px solid #4f7a3f;padding:0 8px;height:30px;min-width:44px}
+.bt:hover{background:#26331f}
+.bt.on{background:#7dff3c;color:#0b1a06;border-color:#d4ff9c}
+.bt.am{background:#ffd93b;color:#1c1500;border-color:#fff0a0}
+.bt.ve{background:#c8161c;color:#fff4d0;border-color:#ff8a78}
+.aba{font-family:'Silkscreen',monospace;font-size:13px;flex:1;height:40px;background:#3a3f3a;color:#e6e6d8;border:1px solid #6d746d}
+.aba:hover{background:#4a504a}
+.aba.on{background:#d8ff5c;color:#141a00;border-color:#f2ffc0}
+.ic{width:62px;height:48px;background:rgba(5,14,24,.72);border:1px solid rgba(214,247,160,.35);color:#f1ffd8;font-family:'Silkscreen',monospace;font-size:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0}
+.ic:hover{background:rgba(30,60,30,.9)}
+.caixa{background:#0e150e;border:1px solid #39552f}
+.kn{width:42px;height:42px;border-radius:50%;background:#f4f1e4;border:2px solid #555;position:relative;box-sizing:border-box}
+.kn i{position:absolute;left:18px;top:3px;width:3px;height:14px;background:#c8161c;transform-origin:1.5px 16px;display:block}
+.fxb{height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:#231e1b;color:#d7d0c6;border:1px solid #4a423b;font-family:'Silkscreen',monospace;font-size:10px;padding:0}
+.fxb:hover{background:#322b26}
+.fxb.on{background:#123a12;color:#c9ff9a;border:2px solid #7dff3c}
+.fxb u{display:block;width:22px;height:22px;background:#2f2925;border:1px solid #7a6e62;text-decoration:none}
+.fxb.on u{background:#c8161c;border-color:#ffd0c0}
+.fd{position:relative;width:14px;height:92px;background:#1b281b;margin:0 auto}
+.fd b{position:absolute;left:-7px;width:28px;height:9px;background:#ffd93b;display:block}
+.pas{width:32px;height:44px;background:#1a211a;border:1px solid #4f7a3f;padding:0;font-family:'VT323',monospace;font-size:14px;color:#c9e8a8}
+.pas.on{background:#7dff3c;color:#0b1a06}
+.kw{flex:1;background:#f6f3e8;border:1px solid #333;height:100%;box-sizing:border-box}
+.kw.on{background:#8dff4f}
+.kb{position:absolute;top:0;width:22px;height:58%;background:#17171a}
+.kb.on{background:#3e9c16}
+</style>
+</helmet>
+<div style="width:1240px;height:900px;box-sizing:border-box;background:#0a0c0a;padding:12px;display:flex;flex-direction:column;gap:8px;font-family:'Silkscreen',monospace;color:#d6f7a0;overflow:hidden">
+
+  <div style="height:30px;background:#c8161c;display:flex;align-items:center;gap:14px;padding:0 12px;color:#fff4d0;font-size:12px">
+    <span style="width:12px;height:12px;border-radius:50%;background:#ffd93b;border:1px solid #6a5500"></span>
+    <span>BALEIASINT</span><span>|</span><span>BANCO GAMES</span>
+    <span style="flex:1"></span><span>MAQUETE, SEM SOM</span>
+  </div>
+
+  <div style="display:grid;grid-template-columns:300px 1fr 170px;gap:8px;height:470px">
+
+    <div style="position:relative;width:300px;height:470px;overflow:hidden;background:#07101f;border:2px solid #39552f;box-sizing:border-box">
+      <svg width="296" height="466" viewBox="0 0 120 188" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true" style="position:absolute;left:0;top:0">
+        <path d="{{cena.ceu1}}" fill="#0a1436"></path>
+        <path d="{{cena.ceu2}}" fill="#16235a"></path>
+        <path d="{{cena.ceu3}}" fill="#2a3a84"></path>
+        <path d="{{cena.mar1}}" fill="#1b63b8"></path>
+        <path d="{{cena.mar2}}" fill="#124a94"></path>
+        <path d="{{cena.mar3}}" fill="#0c3470"></path>
+        <path d="{{cena.mar4}}" fill="#07224e"></path>
+        <path d="{{cena.brilho}}" fill="#9fd8ff"></path>
+        <path d="{{cena.lua}}" fill="#fff4c4"></path>
+        <path d="{{cena.lua2}}" fill="#ffd96b"></path>
+        <path d="{{cena.estrela}}" fill="#e8ecff"></path>
+        <path d="{{cena.rocha1}}" fill="#3b4250"></path>
+        <path d="{{cena.rocha2}}" fill="#262b36"></path>
+        <path d="{{cena.musgo}}" fill="#3f8f3a"></path>
+        <path d="{{cena.baleia}}" fill="#2c4a6e"></path>
+        <path d="{{cena.barriga}}" fill="#c8dce8"></path>
+        <path d="{{cena.branco}}" fill="#ffffff"></path>
+      </svg>
+
+      <div style="position:absolute;left:0;right:0;top:12px;text-align:center;font-weight:700;font-size:25px;color:#ffd93b;text-shadow:2px 2px 0 #c8161c,4px 4px 0 #1a0505">BALEIASINT</div>
+
+      <div style="position:absolute;left:6px;top:58px;display:flex;flex-direction:column;gap:5px">
+        <sc-for list="{{icEsq}}" as="c" hint-placeholder-count="5">
+          <button class="ic" type="button"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#ffd93b" stroke-width="1.5" aria-hidden="true"><path d="{{c.d}}"></path></svg>{{c.n}}</button>
+        </sc-for>
+      </div>
+      <div style="position:absolute;right:6px;top:58px;display:flex;flex-direction:column;gap:5px">
+        <sc-for list="{{icDir}}" as="c" hint-placeholder-count="5">
+          <button class="ic" type="button"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#ffd93b" stroke-width="1.5" aria-hidden="true"><path d="{{c.d}}"></path></svg>{{c.n}}</button>
+        </sc-for>
+      </div>
+
+      <sc-if value="{{forjado}}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;left:30px;right:30px;top:178px;background:#120d05;border:2px solid #ffd93b;padding:10px;text-align:center">
+          <div style="font-size:15px;color:#ffd93b;margin-bottom:6px">FORJADO</div>
+          <div class="vl">{{somA}}</div>
+          <div class="vl" style="color:#ffd93b">+</div>
+          <div class="vl">{{somB}}</div>
+        </div>
+      </sc-if>
+
+      <button type="button" onClick="{{craft}}" style="position:absolute;left:58px;top:348px;width:180px;height:64px;background:#2fbf3f;border:3px solid #d4ff9c;color:#ffffff;font-family:'Silkscreen',monospace;font-size:24px;text-shadow:2px 2px 0 #0d4a14">CRAFT</button>
+      <div style="position:absolute;left:58px;top:416px;width:180px;display:flex;gap:6px">
+        <button type="button" class="{{clsMod}}" style="flex:1;height:36px" onClick="{{alternaMod}}">MOD</button>
+        <button type="button" class="bt ve" style="flex:1;height:36px" onClick="{{caos}}">CHAOS</button>
+      </div>
+    </div>
+
+    <div style="border:6px solid #c8161c;background:#111a10;box-sizing:border-box;padding:8px;display:flex;flex-direction:column;gap:8px;min-width:0">
+      <div style="display:flex;gap:4px">
+        <sc-for list="{{abas}}" as="a" hint-placeholder-count="5">
+          <button type="button" class="{{a.cls}}" onClick="{{a.pick}}">{{a.nome}}</button>
+        </sc-for>
+      </div>
+
+      <sc-if value="{{abaSampler}}" hint-placeholder-val="{{ true }}">
+        <div style="flex:1;display:flex;flex-direction:column;gap:8px;min-height:0">
+          <div style="display:flex;align-items:center;gap:14px">
+            <span class="vl" style="font-size:21px;color:#d8ff5c">{{nomeSom}}</span>
+            <span class="tt">SLOT A</span><span class="tt">44.1K</span>
+            <span style="flex:1"></span>
+            <span class="tt">OCT 0</span><span class="tt">ROOT C5</span>
+          </div>
+          <div class="caixa" style="height:132px">
+            <svg width="100%" height="130" viewBox="0 0 640 130" preserveAspectRatio="none" role="img" aria-label="forma de onda do som carregado"><polyline points="{{onda}}" fill="none" stroke="#c8ff3c" stroke-width="1.6"></polyline></svg>
+          </div>
+          <div style="display:flex;gap:8px;align-items:stretch">
+            <div class="caixa" style="flex:1;height:58px"><svg width="100%" height="56" viewBox="0 0 300 56" preserveAspectRatio="none" role="img" aria-label="envelope"><polyline points="4,52 22,6 100,30 210,30 296,52" fill="none" stroke="#c8ff3c" stroke-width="2"></polyline></svg></div>
+            <div style="display:flex;gap:4px;align-items:center">
+              <sc-for list="{{modos}}" as="m" hint-placeholder-count="4">
+                <button type="button" class="{{m.cls}}" onClick="{{m.pick}}">{{m.nome}}</button>
+              </sc-for>
+            </div>
+          </div>
+          <div style="flex:1;display:flex;gap:8px;min-height:0">
+            <div style="flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;align-items:center;justify-items:center">
+              <sc-for list="{{adsr}}" as="k" hint-placeholder-count="4">
+                <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+                  <span class="tt">{{k.nome}}</span>
+                  <div class="kn"><i style="transform:rotate({{k.g}}deg)"></i></div>
+                  <span class="vl">{{k.v}}</span>
+                </div>
+              </sc-for>
+            </div>
+            <div class="caixa" style="width:230px;padding:10px;display:flex;flex-direction:column;gap:9px;box-sizing:border-box;justify-content:center">
+              <div style="display:flex;justify-content:space-between"><span class="tt">PITCH</span><span class="vl">0 st</span></div>
+              <div style="display:flex;justify-content:space-between"><span class="tt">CUTOFF</span><span class="vl">8200 Hz</span></div>
+              <div style="display:flex;justify-content:space-between"><span class="tt">DRIVE</span><span class="vl">12%</span></div>
+              <div style="display:flex;justify-content:space-between"><span class="tt">DELAY</span><span class="vl">20%</span></div>
+              <div style="display:flex;justify-content:space-between"><span class="tt">REVERB</span><span class="vl">35%</span></div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{abaOsc}}" hint-placeholder-val="{{ false }}">
+        <div style="flex:1;display:flex;flex-direction:column;gap:8px;min-height:0">
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+            <sc-for list="{{oscs}}" as="o" hint-placeholder-count="3">
+              <div class="caixa" style="padding:6px;display:flex;flex-direction:column;gap:5px">
+                <div style="display:flex;justify-content:space-between;align-items:center"><span class="tt">{{o.nome}}</span><span class="tt" style="color:#ffd93b">ON</span></div>
+                <svg width="100%" height="118" viewBox="0 0 170 118" preserveAspectRatio="none" role="img" aria-label="onda em terreno 3D">
+                  <rect x="0" y="0" width="170" height="118" fill="{{o.fundo}}"></rect>
+                  <path d="{{o.detalhe}}" fill="{{o.corDetalhe}}"></path>
+                  <path d="{{o.p1}}" fill="#2fb542"></path>
+                  <path d="{{o.p2}}" fill="#46d858"></path>
+                  <path d="{{o.linha}}" fill="none" stroke="#e4ff7a" stroke-width="1.6"></path>
+                </svg>
+                <div class="vl" style="text-align:center;background:#000;padding:1px 0">◂ {{o.onda}} ▸</div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="flex:1;display:flex;gap:8px;min-height:0">
+            <div class="caixa" style="width:190px;display:flex;align-items:center"><svg width="100%" height="130" viewBox="0 0 190 130" role="img" aria-label="envelope do oscilador"><polyline points="14,118 40,16 90,34 130,34 176,118" fill="none" stroke="#7dff3c" stroke-width="2"></polyline></svg></div>
+            <div class="caixa" style="flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:8px;box-sizing:border-box">
+              <sc-for list="{{faders}}" as="f" hint-placeholder-count="6">
+                <div style="display:flex;flex-direction:column;align-items:center;gap:6px;justify-content:space-between">
+                  <span class="tt" style="font-size:9px">{{f.nome}}</span>
+                  <div class="fd"><b style="top:{{f.t}}px"></b></div>
+                  <span class="vl" style="font-size:15px">{{f.v}}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{abaInst}}" hint-placeholder-val="{{ false }}">
+        <div style="flex:1;display:flex;flex-direction:column;gap:8px;min-height:0">
+          <div class="tt">CHOP: O SOM FATIADO NOS 8 PADS DA MPK</div>
+          <div class="caixa" style="height:110px;position:relative">
+            <svg width="100%" height="108" viewBox="0 0 640 130" preserveAspectRatio="none" role="img" aria-label="som fatiado em oito partes"><polyline points="{{onda}}" fill="none" stroke="#c8ff3c" stroke-width="1.6"></polyline><path d="M80 0V130M160 0V130M240 0V130M320 0V130M400 0V130M480 0V130M560 0V130" stroke="#ffd93b" stroke-width="1.5"></path></svg>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px">
+            <sc-for list="{{fatias}}" as="p" hint-placeholder-count="8">
+              <div class="caixa" style="height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><span class="tt">PAD {{p.n}}</span><span class="vl">{{p.t}}</span></div>
+            </sc-for>
+          </div>
+          <div style="flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;min-height:0">
+            <div class="caixa" style="padding:10px"><div class="tt">VOZES</div><div class="vl" style="font-size:24px;margin-top:6px">POLY 8</div></div>
+            <div class="caixa" style="padding:10px"><div class="tt">GLIDE</div><div class="vl" style="font-size:24px;margin-top:6px">0 ms</div></div>
+            <div class="caixa" style="padding:10px"><div class="tt">VELOCIDADE</div><div class="vl" style="font-size:24px;margin-top:6px">70%</div></div>
+            <div class="caixa" style="padding:10px"><div class="tt">BEND</div><div class="vl" style="font-size:24px;margin-top:6px">2 st</div></div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{abaFx}}" hint-placeholder-val="{{ false }}">
+        <div style="flex:1;display:flex;flex-direction:column;gap:6px;min-height:0">
+          <sc-for list="{{fxLista}}" as="x" hint-placeholder-count="6">
+            <div class="caixa" style="flex:1;display:grid;grid-template-columns:110px repeat(3,minmax(0,1fr));gap:10px;align-items:center;padding:0 10px">
+              <button type="button" class="{{x.clsBt}}" onClick="{{x.pick}}">{{x.nome}}</button>
+              <div><div class="tt">{{x.a}}</div><div class="vl">{{x.av}}</div></div>
+              <div><div class="tt">{{x.b}}</div><div class="vl">{{x.bv}}</div></div>
+              <div><div class="tt">MIX</div><div class="vl">{{x.mix}}</div></div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{abaArp}}" hint-placeholder-val="{{ false }}">
+        <div style="flex:1;display:flex;flex-direction:column;gap:12px;min-height:0">
+          <div class="tt">16 PASSOS: CLIQUE PARA LIGAR OU DESLIGAR</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:space-between">
+            <sc-for list="{{passos}}" as="s" hint-placeholder-count="16">
+              <button type="button" class="{{s.cls}}" aria-label="passo {{s.n}}" onClick="{{s.pick}}">{{s.n}}</button>
+            </sc-for>
+          </div>
+          <div style="flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;grid-auto-rows:minmax(0,1fr);min-height:0">
+            <div class="caixa" style="padding:12px"><div class="tt">DIVISION</div><div class="vl" style="font-size:26px;margin-top:8px">1/16</div></div>
+            <div class="caixa" style="padding:12px"><div class="tt">MODE</div><div class="vl" style="font-size:26px;margin-top:8px">SOBE</div></div>
+            <div class="caixa" style="padding:12px"><div class="tt">OCT</div><div class="vl" style="font-size:26px;margin-top:8px">2</div></div>
+            <div class="caixa" style="padding:12px"><div class="tt">SWING</div><div class="vl" style="font-size:26px;margin-top:8px">50%</div></div>
+            <div class="caixa" style="padding:12px"><div class="tt">LATCH</div><div class="vl" style="font-size:26px;margin-top:8px">OFF</div></div>
+            <div class="caixa" style="padding:12px"><div class="tt">BPM</div><div class="vl" style="font-size:26px;margin-top:8px">120</div></div>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+
+    <div style="background:#111a10;border:2px solid #39552f;box-sizing:border-box;padding:8px;display:flex;flex-direction:column;gap:10px">
+      <div class="tt" style="text-align:center">MASTER</div>
+      <div style="display:flex;justify-content:center"><div class="kn"><i style="transform:rotate(30deg)"></i></div></div>
+      <div class="tt" style="text-align:center">EQ</div>
+      <div class="caixa" style="height:60px"><svg width="100%" height="58" viewBox="0 0 150 58" preserveAspectRatio="none" role="img" aria-label="curva de equalização"><polyline points="0,36 30,36 56,24 90,30 120,20 150,20" fill="none" stroke="#7dff3c" stroke-width="2"></polyline></svg></div>
+      <div style="display:flex;gap:4px">
+        <button type="button" class="{{clsTape}}" style="flex:1" onClick="{{alternaTape}}">TAPE</button>
+      </div>
+      <div class="tt" style="text-align:center">FILTRO</div>
+      <div class="caixa" style="height:72px"><svg width="100%" height="70" viewBox="0 0 150 70" preserveAspectRatio="none" role="img" aria-label="curva do filtro"><polyline points="0,20 92,20 108,14 122,34 150,68" fill="none" stroke="#7dff3c" stroke-width="2"></polyline></svg></div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px">
+        <sc-for list="{{filtros}}" as="f" hint-placeholder-count="3">
+          <button type="button" class="{{f.cls}}" style="min-width:0;padding:0" onClick="{{f.pick}}">{{f.nome}}</button>
+        </sc-for>
+      </div>
+      <div style="display:flex;justify-content:space-around;align-items:flex-start">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div class="kn"><i style="transform:rotate(60deg)"></i></div><span class="tt">FREQ</span></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div class="kn"><i style="transform:rotate(-40deg)"></i></div><span class="tt">RES</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:300px 1fr;gap:8px;height:216px">
+    <div style="background:#141010;border:2px solid #4a423b;box-sizing:border-box;padding:6px;display:flex;flex-direction:column;gap:5px">
+      <div class="tt" style="text-align:center">EFEITOS</div>
+      <div style="flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px">
+        <sc-for list="{{fxLista}}" as="x" hint-placeholder-count="6">
+          <button type="button" class="{{x.clsBloco}}" onClick="{{x.pick}}"><u></u>{{x.nome}}</button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="background:#1c2230;border:2px solid #4f6f8f;box-sizing:border-box;padding:6px 10px;display:flex;flex-direction:column;gap:6px;min-width:0">
+      <div style="display:flex;align-items:center;gap:10px">
+        <button type="button" class="bt" aria-label="preset anterior" onClick="{{presetAnt}}">◂</button>
+        <div class="vl" style="flex:1;background:#050805;text-align:center;font-size:24px;color:#7dff3c;height:30px;line-height:30px">{{preset}}</div>
+        <button type="button" class="bt" aria-label="próximo preset" onClick="{{presetProx}}">▸</button>
+        <button type="button" class="bt am">SALVAR</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="tt">SAMPLE</span>
+        <div style="flex:1;height:8px;background:#0a1a0a;position:relative"><span style="position:absolute;left:52%;top:-5px;width:12px;height:18px;background:#c8161c;display:block"></span></div>
+        <span class="tt">SYNTH</span>
+      </div>
+      <div style="flex:1;display:flex;gap:8px;min-height:0">
+        <div style="display:flex;flex-direction:column;gap:4px;justify-content:center">
+          <button type="button" class="{{clsAcorde}}" onClick="{{alternaAcorde}}">CHORD</button>
+          <button type="button" class="{{clsArp}}" onClick="{{alternaArp}}">ARP</button>
+        </div>
+        <div style="flex:1;position:relative;display:flex;min-width:0">
+          <sc-for list="{{teclasB}}" as="t" hint-placeholder-count="15"><div class="{{t.cls}}"></div></sc-for>
+          <sc-for list="{{teclasP}}" as="t" hint-placeholder-count="10"><div class="{{t.cls}}" style="left:calc({{t.x}}% - 11px)"></div></sc-for>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;justify-content:center;align-items:center">
+          <span class="tt">OCT</span><span class="vl" style="font-size:24px">0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="flex:1;background:#101010;border:2px solid #555;box-sizing:border-box;padding:6px 10px;display:flex;flex-direction:column;gap:5px;min-height:0">
+    <div style="display:flex;gap:18px;align-items:center">
+      <span class="tt" style="color:#ffd93b">NA MPK</span>
+      <span class="tt">PADS: FATIAS DO CHOP OU KIT ATUAL</span>
+      <span class="tt">JOYSTICK: CIMA VIBRATO, BAIXO ABRE O FILTRO</span>
+    </div>
+    <div style="flex:1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;min-height:0">
+      <sc-for list="{{mapaK}}" as="k" hint-placeholder-count="8">
+        <div class="caixa" style="display:flex;flex-direction:column;align-items:center;justify-content:center"><span class="tt" style="color:#ffd93b">{{k.k}}</span><span class="tt" style="font-size:9px">{{k.n}}</span></div>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1240,"height":900}}'>
+function hash(x, y) { var s = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return s - Math.floor(s); }
+
+var BALEIA = [
+  '...................................##..##',
+  '....................................####.',
+  '......########.......................##..',
+  '....############....................##...',
+  '..################.................###...',
+  '.###################..............####...',
+  '#####w################..........#####....',
+  '######################################...',
+  '######################################...',
+  'oooo##############################.......',
+  '.ooooooo#####################............',
+  '..oooooooooo##..#########................',
+  '....ooooooo......####....................',
+  '.................##......................'
+];
+
+function fazerCena() {
+  var L = 120, A = 188, g = [], x, y;
+  for (y = 0; y < A; y++) { g.push([]); for (x = 0; x < L; x++) g[y].push(null); }
+  for (y = 0; y < A; y++) for (x = 0; x < L; x++) {
+    var r = hash(x, y), c;
+    if (y < 76) {
+      var f = y / 76 + (r - .5) * .16;
+      c = f < .42 ? 'ceu1' : f < .76 ? 'ceu2' : 'ceu3';
+      if (r > .988 && y < 62) c = 'estrela';
+    } else {
+      var o = Math.sin(x * .32 + y * .9) * 1.6;
+      var q = (y - 76 + o) / 112;
+      c = q < .14 ? 'mar1' : q < .4 ? 'mar2' : q < .7 ? 'mar3' : 'mar4';
+      if ((y - 76) % 7 === 0 && hash(Math.floor(x / 5), y) > .62) c = 'brilho';
+      if (Math.abs(x - 60) < 9 - (y - 76) * .05 && (y % 3 === 0) && r > .46) c = 'brilho';
+    }
+    g[y][x] = c;
+  }
+  // lua
+  for (y = 0; y < 60; y++) for (x = 0; x < L; x++) {
+    var d = Math.hypot(x - 60, y - 38);
+    if (d < 12) g[y][x] = (hash(x, y) > .86 || (x - 60) + (y - 38) > 12) ? 'lua2' : 'lua';
+  }
+  // baleia, cada ponto do desenho vale 2 x 2
+  for (y = 0; y < BALEIA.length; y++) for (x = 0; x < BALEIA[y].length; x++) {
+    var ch = BALEIA[y][x];
+    if (ch === '.') continue;
+    var nome = ch === '#' ? 'baleia' : ch === 'o' ? 'barriga' : 'branco';
+    for (var a = 0; a < 2; a++) for (var b = 0; b < 2; b++) {
+      var py = 58 + y * 2 + a, px = 20 + x * 2 + b;
+      if (g[py] && px < L) g[py][px] = nome;
+    }
+  }
+  // borrifo
+  [[30, 54], [33, 50], [36, 53], [28, 49], [38, 47], [33, 45], [26, 44], [40, 42]].forEach(function (p) { g[p[1]][p[0]] = 'branco'; g[p[1]][p[0] + 1] = 'branco'; });
+  // rochas dos dois lados
+  for (y = 0; y < A; y++) {
+    var le = 11 + Math.floor(hash(1, Math.floor(y / 6)) * 8);
+    var ld = 104 - Math.floor(hash(2, Math.floor(y / 6)) * 8);
+    for (x = 0; x < L; x++) if (x < le || x > ld) {
+      var hh = hash(Math.floor(x / 2), Math.floor(y / 2));
+      g[y][x] = hh > .78 ? 'musgo' : hh > .34 ? 'rocha1' : 'rocha2';
+    }
+  }
+  var cena = {};
+  ['ceu1','ceu2','ceu3','mar1','mar2','mar3','mar4','brilho','lua','lua2','estrela','rocha1','rocha2','musgo','baleia','barriga','branco'].forEach(function (k) { cena[k] = ''; });
+  for (y = 0; y < A; y++) {
+    var ini = 0;
+    for (x = 1; x <= L; x++) if (x === L || g[y][x] !== g[y][ini]) {
+      cena[g[y][ini]] += 'M' + ini + ' ' + y + 'h' + (x - ini) + 'v1h-' + (x - ini) + 'z';
+      ini = x;
+    }
+  }
+  return cena;
+}
+
+function fazerOnda(s) {
+  var p = [], i;
+  for (i = 0; i <= 320; i++) {
+    var t = i / 320;
+    var e = (1 - Math.exp(-40 * t)) * Math.exp(-(2.2 + s % 3) * t);
+    var v = Math.sin(6.283 * t * (70 + s % 13 * 9)) * .7 + Math.sin(6.283 * t * (23 + s % 7 * 5) + s) * .3;
+    p.push((i * 2) + ',' + (65 - e * 56 * v).toFixed(1));
+  }
+  return p.join(' ');
+}
+
+function fazerTerreno(s) {
+  var N = 9, M = 26, p1 = '', p2 = '', linha = '', j, i;
+  for (j = 0; j < N; j++) {
+    var cima = [], k = j / (N - 1);
+    for (i = 0; i <= M; i++) {
+      var t = i / M;
+      var v = Math.sin(6.283 * t * (1 + s % 3)) * (1 - k) * .55 + Math.sin(6.283 * t * (2 + (s + 1) % 3) + k * 2 + s) * k * .55;
+      cima.push([(34 + t * 108 - j * 3.6).toFixed(1), (36 + j * 6 - t * 18 - v * 13).toFixed(1)]);
+    }
+    var d = 'M' + cima.map(function (c) { return c[0] + ' ' + c[1]; }).join('L');
+    var ult = cima[M], pri = cima[0];
+    var corpo = d + 'L' + ult[0] + ' ' + (+ult[1] + 26) + 'L' + pri[0] + ' ' + (+pri[1] + 26) + 'z';
+    if (j % 2) p1 += corpo; else p2 += corpo;
+    if (j === N - 1) linha = d;
+  }
+  return { p1: p1, p2: p2, linha: linha };
+}
+
+var FORJAS = [
+  ['caixinha_de_musica_c', 'sino_macio_01', 'caixinha_x_sino'],
+  ['flauta_doce_a', 'vidro_05', 'flauta_de_vidro'],
+  ['violao_nylon_g', 'gota_de_agua_02', 'violao_molhado'],
+  ['coral_ah_c', 'fita_gasta_03', 'coral_de_fita']
+];
+var PRESETS = ['maré mansa', 'caverna azul', 'templo sob a água', 'farol à noite'];
+var FX = [
+  { nome: 'DELAY', a: 'TEMPO', av: '320 ms', b: 'VOLTA', bv: '38%', mix: '20%' },
+  { nome: 'REVERB', a: 'SALA', av: '2,4 s', b: 'AGUDOS', bv: '60%', mix: '35%' },
+  { nome: 'CHORUS', a: 'TAXA', av: '0,8 Hz', b: 'FUNDO', bv: '40%', mix: '30%' },
+  { nome: 'COMP', a: 'LIMIAR', av: '-18 dB', b: 'RAZÃO', bv: '3:1', mix: '100%' },
+  { nome: 'WIDE', a: 'LARGURA', av: '140%', b: 'GRAVES', bv: 'MONO', mix: '100%' },
+  { nome: 'FLANGER', a: 'TAXA', av: '0,3 Hz', b: 'VOLTA', bv: '45%', mix: '25%' }
+];
+var IC = {
+  PRESETS: 'M3 3h10v10H3zM6 6h4M6 9h4', CHORDS: 'M3 13V5M8 13V3M13 13V7M1 13h14', ONESHOTS: 'M2 8h3l2-5 2 10 2-5h3',
+  TEXTURES: 'M2 2h5v5H2zM9 9h5v5H9zM9 2h5v5H9zM2 9h5v5H2z', HISTORY: 'M8 3a5 5 0 1 1-5 5M8 5v3l2 2M1 5l2 3 2-3',
+  INST: 'M8 2v9M5 11a3 3 0 1 0 6 0 3 3 0 1 0-6 0', ENV: 'M2 13L5 3l4 5h3l2 5', CHOP: 'M4 2v12M8 2v12M12 2v12M1 8h14',
+  LINK: 'M6 10l4-4M3 8l-1 1a3 3 0 0 0 5 5l1-1M13 8l1-1a3 3 0 0 0-5-5L8 3', IMPORT: 'M8 2v8M5 7l3 3 3-3M2 12v2h12v-2'
+};
+var WHITES = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21, 23, 24];
+var BLACKS = [[1, 1], [3, 2], [6, 4], [8, 5], [10, 6], [13, 8], [15, 9], [18, 11], [20, 12], [22, 13]];
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      aba: 'SAMPLER', forja: 0, forjado: false, semente: 3, mod: false, tape: true, filtro: 'LP',
+      fx: { WIDE: true, FLANGER: true }, modos: { NORM: true }, acorde: true, arp: false, preset: 0,
+      passos: [1,0,1,0, 1,1,0,1, 1,0,1,0, 0,1,1,0]
+    };
+    this.cena = fazerCena();
+    var t0 = fazerTerreno(1), t1 = fazerTerreno(2), t2 = fazerTerreno(4);
+    var tijolos = '';
+    for (var y = 0; y < 118; y += 10) for (var x = (y % 20 ? 0 : 12); x < 170; x += 24) tijolos += 'M' + x + ' ' + y + 'h22v8h-22z';
+    var nuvens = 'M14 14h34v6H14zM22 8h16v6H22zM118 22h38v6h-38zM128 16h16v6h-16z';
+    this.oscs = [
+      Object.assign({ nome: 'OSC A', onda: 'SENO SUJO', fundo: '#2a2a33', corDetalhe: '#3a3a47', detalhe: tijolos }, t0),
+      Object.assign({ nome: 'OSC B', onda: 'SERRA FM', fundo: '#3b86e8', corDetalhe: '#eef6ff', detalhe: nuvens }, t1),
+      Object.assign({ nome: 'OSC C', onda: 'PULSO 26', fundo: '#2a2a33', corDetalhe: '#3a3a47', detalhe: tijolos }, t2)
+    ];
+  }
+
+  renderVals() {
+    var st = this.state, self = this;
+    var f = FORJAS[st.forja % FORJAS.length];
+    var alterna = function (ch) { return function () { var o = {}; o[ch] = !self.state[ch]; self.setState(o); }; };
+    var abas = ['SAMPLER', 'OSC', 'INST', 'FX', 'ARP'].map(function (n) {
+      return { nome: n, cls: 'aba' + (st.aba === n ? ' on' : ''), pick: function () { self.setState({ aba: n }); } };
+    });
+    var acordeNotas = st.acorde ? [0, 4, 7, 12, 16, 19] : [];
+    return {
+      cena: this.cena, abas: abas,
+      abaSampler: st.aba === 'SAMPLER', abaOsc: st.aba === 'OSC', abaInst: st.aba === 'INST', abaFx: st.aba === 'FX', abaArp: st.aba === 'ARP',
+      icEsq: ['PRESETS', 'CHORDS', 'ONESHOTS', 'TEXTURES', 'HISTORY'].map(function (n) { return { n: n, d: IC[n] }; }),
+      icDir: ['INST', 'ENV', 'CHOP', 'LINK', 'IMPORT'].map(function (n) { return { n: n, d: IC[n] }; }),
+      forjado: st.forjado, somA: f[0], somB: f[1], nomeSom: st.forjado ? f[2] : 'sino_macio_01',
+      onda: fazerOnda(st.semente),
+      craft: function () { self.setState({ forja: self.state.forjado ? self.state.forja + 1 : self.state.forja, forjado: true, semente: self.state.semente + 5 }); },
+      caos: function () { self.setState({ semente: self.state.semente + 17, forja: self.state.forja + 2, forjado: true }); },
+      clsMod: 'bt' + (st.mod ? ' am' : ''), alternaMod: alterna('mod'),
+      clsTape: 'bt' + (st.tape ? ' on' : ''), alternaTape: alterna('tape'),
+      clsAcorde: 'bt' + (st.acorde ? ' on' : ''), alternaAcorde: alterna('acorde'),
+      clsArp: 'bt' + (st.arp ? ' on' : ''), alternaArp: alterna('arp'),
+      modos: ['LOOP', 'REVERSE', 'NORM', 'STRETCH'].map(function (n) {
+        return { nome: n, cls: 'bt' + (st.modos[n] ? ' on' : ''), pick: function () { var m = Object.assign({}, self.state.modos); m[n] = !m[n]; self.setState({ modos: m }); } };
+      }),
+      adsr: [{ nome: 'ATTACK', g: -120, v: '17 ms' }, { nome: 'DECAY', g: -20, v: '185 ms' }, { nome: 'SUSTAIN', g: 70, v: '0,80' }, { nome: 'RELEASE', g: 10, v: '200 ms' }],
+      oscs: this.oscs,
+      faders: [{ nome: 'LEVEL', t: 18, v: '0,80' }, { nome: 'POSITION', t: 42, v: '0,50' }, { nome: 'DETUNE', t: 42, v: '0 ct' }, { nome: 'UNISON', t: 74, v: '1' }, { nome: 'PITCH', t: 42, v: '0 st' }, { nome: 'PW', t: 42, v: '0,50' }],
+      fatias: [1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { return { n: n, t: ((n - 1) * 0.25).toFixed(2).replace('.', ',') + ' s' }; }),
+      fxLista: FX.map(function (x) {
+        var on = !!st.fx[x.nome];
+        return Object.assign({}, x, {
+          clsBt: 'bt' + (on ? ' on' : ''), clsBloco: 'fxb' + (on ? ' on' : ''),
+          pick: function () { var m = Object.assign({}, self.state.fx); m[x.nome] = !m[x.nome]; self.setState({ fx: m }); }
+        });
+      }),
+      passos: st.passos.map(function (v, i) {
+        return { n: i + 1, cls: 'pas' + (v ? ' on' : ''), pick: function () { var p = self.state.passos.slice(); p[i] = p[i] ? 0 : 1; self.setState({ passos: p }); } };
+      }),
+      filtros: ['LP', 'BP', 'HP'].map(function (n) { return { nome: n, cls: 'bt' + (st.filtro === n ? ' on' : ''), pick: function () { self.setState({ filtro: n }); } }; }),
+      preset: PRESETS[st.preset],
+      presetAnt: function () { self.setState({ preset: (self.state.preset + PRESETS.length - 1) % PRESETS.length }); },
+      presetProx: function () { self.setState({ preset: (self.state.preset + 1) % PRESETS.length }); },
+      teclasB: WHITES.map(function (s) { return { cls: 'kw' + (acordeNotas.indexOf(s) >= 0 ? ' on' : '') }; }),
+      teclasP: BLACKS.map(function (b) { return { x: (b[1] / 15 * 100).toFixed(3), cls: 'kb' + (acordeNotas.indexOf(b[0]) >= 0 ? ' on' : '') }; }),
+      mapaK: [{ k: 'K1', n: 'ATTACK' }, { k: 'K2', n: 'DECAY' }, { k: 'K3', n: 'SUSTAIN' }, { k: 'K4', n: 'RELEASE' }, { k: 'K5', n: 'CUTOFF' }, { k: 'K6', n: 'DRIVE' }, { k: 'K7', n: 'DELAY' }, { k: 'K8', n: 'REVERB' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -25,7 +25,9 @@ Fases: 4 de 5 concluídas (Fase 5 acrescentada em 2026-10-28 a pedido do Felipe;
 | 2 | Timbres clássicos nas teclas | 2 | Concluída | 2026-10-28 |
 | 3 | Bateria nos pads | 2 | Concluída | 2026-10-28 |
 | 4 | Acabamento | 1 | Concluída | 2026-10-28 |
-| 5 | Estilos: forró, cumbia e samba | 4 | Planejando | — |
+| 5 | Estilos: forró, cumbia e samba | 4 | Em andamento | — |
+| 6 | Games anos 90 (pedido em 2026-11-02) | 1 | No checkpoint | — |
+| 7 | Instrumento: sampler, CRAFT e osciladores | 5 | Planejando | — |
 
 ## Detalhe das fases
 
@@ -117,6 +119,19 @@ timbre com qualquer kit, e um kit próprio escolhendo a peça de cada pad.
 - [ ] 05-02: Cumbia — Acordeón vallenato, Gaita, Guitarra chicha, Órgão sonidero, kit Cumbia (raspador)
 - [ ] 05-03: Samba — Cavaquinho, Violão de 7, kit Samba (fricção da cuíca)
 - [ ] 05-04: Estilos na tela, kit montado pad a pad, LEIA-ME
+
+### Fase 7: Instrumento: sampler, CRAFT e osciladores
+
+**Objetivo:** o instrumento inteiro pedido em 2026-11-02 a partir do plugin LEADR: funções e clima iguais, com nome e arte próprios. Maquete aprovada em `.paul/phases/07-instrumento/maquete-aprovada.dc.html`.
+**Depende de:** Fase 6 (mesmos arquivos)
+**Pesquisa:** o método de fusão do CRAFT se decide no 07-02; o vídeo só mostra que ele funde dois sons
+
+**Planos:**
+- [ ] 07-01: Tela da maquete e sampler tocável na MPK
+- [ ] 07-02: CRAFT, CHAOS, MOD, STRETCH e biblioteca ONESHOTS
+- [ ] 07-03: Três osciladores com terrenos 3D, FM e SAMPLE↔SYNTH
+- [ ] 07-04: Chop nos pads, aba INST e os 6 blocos de efeito
+- [ ] 07-05: ARP de 16 passos, CHORD, presets, EQ e TAPE
 
 ## Marcos futuros
 

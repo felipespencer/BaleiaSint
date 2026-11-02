@@ -12,12 +12,15 @@ Ver: .paul/PROJECT.md (atualizado 2026-10-27)
 
 **Valor central:** Felipe liga a MPK mini 3, abre a página e toca na hora, com timbres clássicos, usando todos os
 controles da controladora.
-**Foco atual:** v0.1 Tocar, Fase 5 — Estilos: forró, cumbia e samba
+**Foco atual:** Fase 7 — Instrumento (07-01 planejado); 05-02 e 06-01 seguem abertos no checkpoint de escuta
 
 ## Posição atual
 
+Novo: Fase 7 (Instrumento) — Planejando. Plano 07-01 criado, aguardando aprovação em .paul/phases/07-instrumento/07-01-PLAN.md (2026-11-02)
+Aberto também: 06-01 (Games) no checkpoint, sem commit, sem WAVs e sem medida do AC-2
+
 Marco: v0.1 Tocar
-Fase: 5 de 5 (Estilos: forró, cumbia e samba) — Aplicando
+Fase: 5 de 7 (Estilos: forró, cumbia e samba) — Aplicando
 Plano: 05-02 (Cumbia) — Tarefas 1, 2 e 3 feitas; no checkpoint final (Felipe toca e ouve). 05-01 (Forró) fechado, commit 2f39a2c
 Status: APPLY no checkpoint human-verify. Quatro timbres (índices 10–13), kit Cumbia (índice 3), tipo raspador. Selftest 104 APROVADO. Commitado a pedido dele ("salva e fecha"), SEM a escuta: o checkpoint continua aberto, sem SUMMARY
 Última atividade: 2026-11-02 — 05-02 aplicado. Ressalva de nível: Aro −17,1 dB e Alegre T −15,5 dB ficam abaixo da faixa −14 a −1 do AC-2, com nivel já em 1 (são batidas curtas; no kit Forró Bacalhau dá −20,4). Guacharaca: 7 subidas de 9 dentes no envelope RMS de 4 ms
@@ -34,7 +37,8 @@ Progresso:
 
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ✓        ◐        ○     [05-02 no checkpoint human-verify]
+  ✓        ◐        ○     [05-02 e 06-01 no checkpoint human-verify]
+  ✓        ○        ○     [07-01 criado, aguardando aprovação]
 ```
 
 ## Contexto acumulado
@@ -47,6 +51,9 @@ PLAN ──▶ APPLY ──▶ UNIFY
 - 2026-10-28: Fase 5 organizada por estilo (forró, cumbia, samba), não por região: cada estilo = timbre nas teclas + kit nos pads; banco 2 de timbres (programas 8–15) e kits 3–5, sem mexer nos clássicos; a pessoa escolhe o estilo pronto ou monta (timbre × kit, e kit pad a pad no 05-04); sem samples
 - 2026-10-28: repositório no GitHub chama BaleiaSint (felipespencer/BaleiaSint, público); a pasta local continua mpk-mini
 - 2026-10-28: joystick Y da MPK regravado por SysEx nos 8 programas e na RAM: Dual CC, cima = CC 1 (vibrato), baixo = CC 2 (abre o filtro até 2 oitavas). Antes os dois sentidos eram CC 1 e a direção era indistinguível. Protocolo: query F0 47 7F 49 66 00 01 <prog> F7; resposta F0 47 00 49 67 <len> <prog> <245 bytes> F7; escrita F0 47 7F 49 64 <len+1> <prog> <dados> F7; prog 0 = RAM, 1–8 = slots; bytes 0x21 modo Y (0 bend, 1 single, 2 dual), 0x22 = CC de baixo, 0x23 = CC de cima (fonte: soyersoyer/sysex-controls, src/mpkmini3/amm3-joystick-page.ui; sentido medido pelo Felipe). O PROG SELECT recarrega o slot na RAM, por isso gravou-se nos 8
+
+- 2026-11-02: pedido "quero o inteiro, com sampler e craft", a partir do plugin LEADR (reel do Gami): instrumento com sampler, CRAFT, 3 osciladores, chop nos pads, arpejador e 6 efeitos. Revoga "sem samples" para os sons que ele carregar; os timbres e kits continuam sintetizados. Funções e clima iguais, com nome e arte próprios. Maquete aprovada por ele em 2026-11-02: https://claude.ai/artifact/HVF9KJVpgBfYtyAtgAV5jj (cópia em .paul/phases/07-instrumento/maquete-aprovada.dc.html)
+- 2026-11-02: Fase 6 (Games) aplicada depois do último registro deste arquivo: 06-01 sem commit, sem WAVs e sem medida do AC-2 registrada
 
 ### Medições
 - Controladora: Akai MPK mini 3 (USB VID 09E8, PID 0049), porta "MPK mini 3"
@@ -81,7 +88,8 @@ Nenhum.
 
 Última sessão: 2026-11-02
 Parou em: APPLY do 05-02 no checkpoint final; demos em demos/ (11 a 14 e kit-cumbia)
-Próxima ação: Felipe toca os 4 timbres e o kit Cumbia e diz o que ajustar; com "aprovado", /paul:unify 05-02 e
+Depois disso: maquete do instrumento aprovada e plano 07-01 criado. Próxima ação da Fase 7: Felipe aprova o plano e autoriza o commit do 06-01, depois /paul:apply .paul/phases/07-instrumento/07-01-PLAN.md
+Próxima ação da escuta: Felipe toca os 4 timbres e o kit Cumbia e diz o que ajustar; com "aprovado", /paul:unify 05-02 e
   planejar o 05-03 (Samba); a escuta dos 8 clássicos e de Sanfona, Pífano e kit Forró continua pendente
 Como abrir: node servir.mjs → http://localhost:9346 e "Ligar som" (o Chrome pergunta a permissão de MIDI no clique)
 Arquivo de retomada: .paul/phases/05-estilos/05-02-PLAN.md

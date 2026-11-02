@@ -12,7 +12,7 @@ source = "https://chrisai.cv/skool"
 name = "v0.1 Tocar"
 version = "0.1.0"
 status = "in_progress"
-phases = 5
+phases = 7
 
 [phase]
 number = 5
@@ -21,14 +21,14 @@ status = "in_progress"
 plans_completed = 1
 
 [loop]
-position = "APPLY"
-plan = "05-02"
-plan_path = "phases/05-estilos/05-02-PLAN.md"
+position = "PLAN"
+plan = "07-01"
+plan_path = "phases/07-instrumento/07-01-PLAN.md"
 
 [satellite]
 groom = true
 
 [stats]
 total_plans = 7
-total_phases = 5
-last_activity = "2026-10-28T21:40:00-03:00"
+total_phases = 7
+last_activity = "2026-11-02T19:05:00-03:00"
