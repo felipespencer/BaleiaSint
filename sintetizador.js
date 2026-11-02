@@ -71,7 +71,7 @@ export function criarSintetizador(ctx, destino, timbres = TIMBRES) {
       const o = ctx.createOscillator(); o.frequency.value = t.tremolo.freq; const g = ctx.createGain(); g.gain.value = t.tremolo.profundidade / 2;
       o.connect(g); g.connect(trem.gain); o.start();
     }
-    const saida = ctx.createGain(); saida.gain.value = p.volume;
+    const saida = ctx.createGain(); saida.gain.value = p.volume * (t.reforco ?? 1);   // reforco: som curto que não alcança o nível só com o volume
     entrada.connect(sat); mistura.connect(trem); trem.connect(saida); saida.connect(saidaEntrada);
     // eco (`eco`): repetições que vão escurecendo, como o eco do SNES
     if (t.eco) {
@@ -304,7 +304,7 @@ export function criarSintetizador(ctx, destino, timbres = TIMBRES) {
     parametros[i][chave] = Math.min(1, Math.max(0, x));
     const p = reais(i), b = barramentos.get(i), t = timbres[i];
     const agora = ctx.currentTime;
-    if (chave === 'volume' && b) b.saida.gain.setTargetAtTime(p.volume, agora, 0.02);
+    if (chave === 'volume' && b) b.saida.gain.setTargetAtTime(p.volume * (t.reforco ?? 1), agora, 0.02);
     if (chave === 'modulacao') aplicarModulacao(i);
     if (chave === 'corte' || chave === 'ressonancia') {
       for (const v of vozes) if (v.timbre === i && !v.soltando) {

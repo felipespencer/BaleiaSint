@@ -117,8 +117,8 @@ timbre com qualquer kit, e um kit próprio escolhendo a peça de cada pad.
 **Planos:**
 - [x] 05-01: Forró — motores (ruído, altura; membrana, metal, chocalho), Sanfona, Pífano, kit Forró, banco 2 na tela
 - [ ] 05-02: Cumbia — Acordeón vallenato, Gaita, Guitarra chicha, Órgão sonidero, kit Cumbia (raspador)
-- [ ] 05-03: Samba — Cavaquinho, Violão de 7, kit Samba (fricção da cuíca)
-- [ ] 05-04: Estilos na tela, kit montado pad a pad, LEIA-ME
+- [x] 05-03: Samba — Cavaquinho, Violão de 7, kit Samba (fricção da cuíca) (2026-11-02, sem escuta)
+- [x] 05-04: Estilos na tela, kit montado pad a pad, LEIA-ME (2026-11-02, sem escuta)
 
 ### Fase 7: Instrumento: sampler, CRAFT e osciladores
 

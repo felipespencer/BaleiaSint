@@ -12,12 +12,12 @@ Ver: .paul/PROJECT.md (atualizado 2026-10-27)
 
 **Valor central:** Felipe liga a MPK mini 3, abre a página e toca na hora, com timbres clássicos, usando todos os
 controles da controladora.
-**Foco atual:** Felipe pediu "quero que vc faça tudo depois eu vou editando" (2026-11-02): Fase 7 concluída; seguem Games, samba e estilos, sem esperar a escuta
+**Foco atual:** Felipe pediu "quero que vc faça tudo depois eu vou editando" (2026-11-02): Fases 5, 6 e 7 construídas; falta ele ouvir e editar; depois v0.2 drum machine
 
 ## Posição atual
 
 Fase 7 (Instrumento) concluída: 5 de 5 planos, branch fase-7-instrumento, 07-03-SUMMARY para os três últimos
-Aberto também: 06-01 (Games) no checkpoint, commit 91447d8, sem WAVs. Picos medidos no C4, vel 100: Ocarina −12,8; Harpa −19,4; Flauta −14,7; Cordas −11,6; Fanfarra −7,1; Coral −13,3; Pulso −21,9; Baixo −6,5 dB. Harpa, Flauta e Pulso ficam abaixo da faixa −14 a −1 do AC-2
+05-03 e 05-04 (samba, estilos, kit Montado) feitos, 05-03-SUMMARY. Sem escuta: 05-02 (cumbia), 06-01 (games) e 05-03/04 seguem sem o ouvido dele. Harpa, Flauta e Pulso já têm ganho corrigido; WAVs em demos/ gerados
 
 Marco: v0.1 Tocar
 Fase: 5 de 7 (Estilos: forró, cumbia e samba) — Aplicando
@@ -93,7 +93,7 @@ Nenhum.
 
 Última sessão: 2026-11-02
 Parou em: APPLY do 05-02 no checkpoint final; demos em demos/ (11 a 14 e kit-cumbia)
-Depois disso: Fase 7 fechada; ele vai editar depois de pronto
+Depois disso: Fases 5 a 7 construídas, branch fase-7-instrumento; ele vai editar depois de pronto; v0.2 drum machine não começou
 Próxima ação da escuta: Felipe toca os 4 timbres e o kit Cumbia e diz o que ajustar; com "aprovado", /paul:unify 05-02 e
   planejar o 05-03 (Samba); a escuta dos 8 clássicos e de Sanfona, Pífano e kit Forró continua pendente
 Como abrir: node servir.mjs → http://localhost:9346 e "Ligar som" (o Chrome pergunta a permissão de MIDI no clique)

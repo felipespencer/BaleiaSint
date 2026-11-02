@@ -268,7 +268,7 @@ export const TIMBRES = [
     chorus: 0.15, saturacao: 0,
     eco: { tempo: 0.3, realimentacao: 0.42, nivel: 0.38 },
     velocidade: { amp: 0.7, filtro: 0.6 },
-    ganho: 1.7,
+    ganho: 1, reforco: 1.7,
   },
   {
     nome: 'Flauta SNES', descricao: 'flauta de cartucho: sample curto e abafado, vibrato de loop e eco',
@@ -339,7 +339,7 @@ export const TIMBRES = [
     lfo: { freq: 6, vibrato: 0 },
     chorus: 0, saturacao: 0,
     velocidade: { amp: 0.25, filtro: 0 },
-    ganho: 1.7,
+    ganho: 1, reforco: 1.7,
   },
   {
     nome: 'Baixo Mega Drive', descricao: 'baixo FM de 16 bits: dois operadores, estalo metálico no ataque',
@@ -373,7 +373,7 @@ export const TIMBRES = [
     lfo: { freq: 5, vibrato: 0 },
     chorus: 0.1, saturacao: 0.05,
     velocidade: { amp: 0.85, filtro: 0.8 },
-    ganho: 1.2,
+    ganho: 1, reforco: 1.2,
   },
   {
     nome: 'Violão de 7', descricao: 'violão de sete cordas de nylon: corpo grave e redondo, baixarias com a corda de dó',
@@ -389,7 +389,7 @@ export const TIMBRES = [
     lfo: { freq: 5, vibrato: 0 },
     chorus: 0.08, saturacao: 0,
     velocidade: { amp: 0.8, filtro: 0.6 },
-    ganho: 1.2,
+    ganho: 1, reforco: 1.45,
   },
 ];
 
@@ -425,7 +425,7 @@ export function validar(t) {
     const env = t[e]; if (!env) { erros.push(`${t.nome}: sem ${e}`); continue; }
     num(env.a, 0, 10, `${t.nome}: ${e}.a`); num(env.d, 0, 10, `${t.nome}: ${e}.d`); num(env.s, 0, 1, `${t.nome}: ${e}.s`); num(env.r, 0, 10, `${t.nome}: ${e}.r`);
   }
-  num(t.chorus ?? 0, 0, 1, `${t.nome}: chorus`); num(t.saturacao ?? 0, 0, 1, `${t.nome}: saturacao`); num(t.ganho, 0, 1, `${t.nome}: ganho`);
+  num(t.chorus ?? 0, 0, 1, `${t.nome}: chorus`); num(t.saturacao ?? 0, 0, 1, `${t.nome}: saturacao`); num(t.ganho, 0, 1, `${t.nome}: ganho`); num(t.reforco ?? 1, 1, 3, `${t.nome}: reforco`);
   if (t.tremolo) { num(t.tremolo.freq, 0.1, 20, `${t.nome}: tremolo.freq`); num(t.tremolo.profundidade, 0, 1, `${t.nome}: tremolo.profundidade`); }
   if (t.ruido) {
     const r = t.ruido;
