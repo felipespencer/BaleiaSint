@@ -2,6 +2,7 @@
 // criarSom() liga no AudioContext ao vivo; criarMotor(ctx) monta o mesmo motor num contexto dado (OfflineAudioContext).
 import { criarSintetizador } from './sintetizador.js';
 import { criarBateria } from './bateria.js';
+import { criarSampler } from './sampler.js';
 import { PARAMETROS } from './timbres.js';
 
 export function criarMotor(ctx) {
@@ -16,8 +17,9 @@ export function criarMotor(ctx) {
   mestre.connect(compressor); compressor.connect(limitador); limitador.connect(analisador); analisador.connect(ctx.destination);
   const sintetizador = criarSintetizador(ctx, mestre);
   const bateria = criarBateria(ctx, mestre);
+  const sampler = criarSampler(ctx, mestre);
   const pad = (indice, vel, quando = ctx.currentTime) => bateria.bater(indice, vel, quando);
-  return { ctx, mestre, compressor, analisador, sintetizador, bateria, pad };
+  return { ctx, mestre, compressor, analisador, sintetizador, bateria, sampler, pad };
 }
 
 export function criarSom() {
@@ -57,14 +59,26 @@ export function criarSom() {
   }
 
   const s = () => motor?.sintetizador;
+  // com a tela do instrumento aberta e um som carregado, teclas e joystick vão para o sampler
+  let noInstrumento = false;
+  const alvo = () => (noInstrumento && motor?.sampler.temSom ? motor.sampler : s());
   return {
     ligar, nivel, centroide, latencia,
-    teclaOn: (nota, vel) => s()?.tocar(nota, vel),
-    teclaOff: (nota) => s()?.soltar(nota),
+    teclaOn: (nota, vel) => alvo()?.tocar(nota, vel),
+    // solta nos dois: a nota pode ter começado antes de o destino mudar
+    teclaOff: (nota) => { s()?.soltar(nota); motor?.sampler.soltar(nota); },
     pad: (indice, vel) => motor?.pad(indice, vel),
-    bend: (valor) => s()?.bend((valor / 8192) * 200),
-    mod: (valor) => s()?.mod(valor / 127),
-    brilho: (valor) => s()?.brilho(valor / 127),
+    bend: (valor) => alvo()?.bend((valor / 8192) * 200),
+    mod: (valor) => alvo()?.mod(valor / 127),
+    brilho: (valor) => alvo()?.brilho(valor / 127),
+    definirInstrumento: (sim) => {
+      if (sim === noInstrumento) return;
+      noInstrumento = sim;
+      s()?.soltarTudo(); motor?.sampler.soltarTudo();
+      // o joystick volta ao centro em quem deixou de receber
+      for (const x of [s(), motor?.sampler]) { x?.bend(0); x?.mod(0); x?.brilho(0); }
+    },
+    get sampler() { return motor?.sampler; },
     knob: (indice, valor) => s()?.definirParametro(PARAMETROS[indice], valor / 127),
     definirTimbre: (i) => s()?.definirTimbre(i) ?? false,
     definirKit: (i) => motor?.bateria.definirKit(i) ?? false,

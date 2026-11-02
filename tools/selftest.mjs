@@ -3,6 +3,8 @@
 import { decodificar, nomeDaNota } from '../mensagens.js';
 import { criarMapa, PADRAO } from '../mapa.js';
 import { criarDeducao } from '../deducao.js';
+import { forjar, estimarAltura, midiDe, escolherPar, nomeForjado, paraWav, sorteador, fft } from '../forja.js';
+import { taxaDaNota, processarCanais, ganhoNormalizar, picosDaOnda, CONTROLES, MAPA_K, deKnob, paraKnob, validarInstrumento, padraoInstrumento, nomeNota, lerTaxa } from '../sampler-calculos.js';
 
 const falhas = [];
 let total = 0;
@@ -161,6 +163,102 @@ conferir('guardar com 10 timbres e 3 kits não zera o banco 2', (() => { const v
 conferir('timbre do banco 2 e kit 3 voltam', [b2.timbre, b2.kit, b2.parametros.length, b2.ajustes.length], [9, 2, 22, 4]);
 arm2.setItem('mpk.estado', '{nao e json'); conferir('json quebrado → null', carregar(arm2), null);
 apagar(arm2); conferir('apagar limpa', carregar(arm2), null);
+
+/* ---- sampler-calculos.js ---- */
+{
+  const perto = (a, b, tol = 1e-6) => Math.abs(a - b) <= tol;
+  conferir('ROOT toca na altura original', taxaDaNota(60, { root: 60 }), 1);
+  conferir('uma oitava acima dobra', taxaDaNota(72, { root: 60 }), 2);
+  conferir('7 semitons', perto(taxaDaNota(67, { root: 60 }), 1.4983070768766815), true);
+  conferir('OCT e PITCH somam', taxaDaNota(60, { root: 60, oct: -1, pitch: 12 }), 1);
+  const canais = [Float32Array.from([0, 0.5, -0.25]), Float32Array.from([0.1, 0.2, 0.3])];
+  const norm = processarCanais(canais, { norm: true });
+  conferir('NORM leva o pico a −1 dBFS', perto(Math.max(...norm.flatMap((c) => [...c].map(Math.abs))), 10 ** (-1 / 20), 1e-5), true);
+  conferir('NORM mantém a proporção', perto(norm[0][2] / norm[0][1], -0.5, 1e-5), true);
+  conferir('som mudo não explode', ganhoNormalizar([new Float32Array(4)]), 1);
+  conferir('REVERSE inverte', [...processarCanais([Float32Array.from([1, 2, 3])], { reverso: true })[0]], [3, 2, 1]);
+  conferir('o original não muda', [...canais[0]], [0, 0.5, -0.25]);
+  conferir('picos da onda', picosDaOnda(Float32Array.from([0.5, -0.5, 1, 0]), 2), [[-0.5, 0.5], [0, 1]]);
+  for (const k of MAPA_K) {
+    const c = CONTROLES[k];
+    conferir(`curva ${k}: pontas`, [perto(deKnob(k, 0), c.min, 1e-6), perto(deKnob(k, 127), c.max, 1e-3)], [true, true]);
+    conferir(`curva ${k}: ida e volta`, paraKnob(k, deKnob(k, 64)), 64);
+  }
+  conferir('K1 a K8 na ordem da faixa NA MPK', MAPA_K, ['ataque', 'decaimento', 'sustain', 'release', 'corte', 'drive', 'delay', 'reverb']);
+  conferir('PITCH é inteiro', Number.isInteger(deKnob('pitch', 63)), true);
+  const p = validarInstrumento({ ataque: 99, sustain: 0.5, loop: 'sim', filtro: 'XX', root: 200, oct: 9, somId: -3, reverso: true });
+  conferir('lixo do instrumento vira padrão', [p.ataque, p.sustain, p.loop, p.filtro, p.root, p.oct, p.somId, p.reverso], [0.005, 0.5, false, 'LP', 60, 0, null, true]);
+  conferir('validar aceita nada', validarInstrumento(null), padraoInstrumento());
+  conferir('nome da nota', [nomeNota(60), nomeNota(48), nomeNota(61)], ['C4', 'C3', 'C#4']);
+  // cabeçalhos mínimos de cada formato
+  const wav = new Uint8Array(44); wav.set([...'RIFF'].map((x) => x.charCodeAt(0)), 0); wav.set([...'WAVEfmt '].map((x) => x.charCodeAt(0)), 8);
+  new DataView(wav.buffer).setUint32(16, 16, true); new DataView(wav.buffer).setUint32(24, 22050, true);
+  conferir('taxa do WAV', lerTaxa(wav), 22050);
+  const flac = new Uint8Array(42); flac.set([...'fLaC'].map((x) => x.charCodeAt(0)), 0); flac.set([0x0a, 0xc4, 0x42], 18);
+  conferir('taxa do FLAC', lerTaxa(flac), 44100);
+  const ogg = new Uint8Array(64); ogg.set([...'OggS'].map((x) => x.charCodeAt(0)), 0); ogg.set([1, ...[...'vorbis'].map((x) => x.charCodeAt(0))], 28);
+  new DataView(ogg.buffer).setUint32(40, 48000, true);
+  conferir('taxa do OGG', lerTaxa(ogg), 48000);
+  const mp3 = new Uint8Array(16); mp3.set([0xff, 0xfb, 0x90, 0x00], 4);
+  conferir('taxa do MP3', lerTaxa(mp3), 44100);
+  conferir('taxa de lixo é null', lerTaxa(new Uint8Array(32)), null);
+}
+
+/* ---- forja.js ---- */
+{
+  const R = 48000;
+  const tom = (hz, seg, nivel = 0.5, queda = 0) => Float32Array.from({ length: Math.floor(R * seg) }, (_, i) => nivel * Math.sin((2 * Math.PI * hz * i) / R) * Math.exp(-queda * i / R));
+  const serra = (hz, seg) => Float32Array.from({ length: Math.floor(R * seg) }, (_, i) => 0.4 * (2 * ((hz * i / R) % 1) - 1));
+  const rngR = sorteador(5), ruido = Float32Array.from({ length: R }, () => (rngR() * 2 - 1) * 0.5);
+  const cents = (f, m) => Math.abs(1200 * Math.log2(f / (440 * 2 ** ((m - 69) / 12))));
+  conferir('FFT ida e volta', (() => { const re = Float64Array.from([1, 2, 3, 4, 0, 0, 0, 0]), im = new Float64Array(8); fft(re, im); fft(re, im, true); return [...re].map((x) => +x.toFixed(9)); })(), [1, 2, 3, 4, 0, 0, 0, 0]);
+  conferir('altura do seno', cents(estimarAltura(tom(261.63, 1), R), 60) < 5, true);
+  conferir('altura da serra não erra a oitava', cents(estimarAltura(serra(220, 1), R), 57) < 5, true);
+  conferir('altura grave', cents(estimarAltura(tom(65.41, 1), R), 36) < 10, true);
+  conferir('ruído não tem altura', estimarAltura(ruido, R), null);
+  conferir('silêncio não tem altura', estimarAltura(new Float32Array(R), R), null);
+  conferir('nota mais próxima', [midiDe(261.63), midiDe(270), midiDe(440)], [60, 61, 69]);
+
+  const energiaEm = (c, ini, hz) => { let re = 0, im = 0; const n = 8192; for (let i = 0; i < n; i++) { const w = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / n); re += c[ini + i] * w * Math.cos((2 * Math.PI * hz * i) / R); im += c[ini + i] * w * Math.sin((2 * Math.PI * hz * i) / R); } return Math.hypot(re, im); };
+  // A em 262 Hz; B com altura 440, que a forja leva a 523 (a mesma nota de A, uma oitava acima)
+  const A = tom(261.63, 2), B = tom(440, 2);
+  const f1 = await forjar(A, B, { taxa: R, semente: 7 });
+  const p = f1.amostras.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
+  conferir('pico em −1 dBFS', Math.abs(20 * Math.log10(p) + 1) < 0.01, true);
+  conferir('sem NaN', f1.amostras.every(Number.isFinite), true);
+  conferir('duração do mais longo', Math.abs(f1.amostras.length - R * 2) < R * 0.01, true);
+  conferir('root vem de A', f1.root, 60);
+  const iniA = energiaEm(f1.amostras, 200, 261.63), iniB = energiaEm(f1.amostras, 200, 523.25), fimA = energiaEm(f1.amostras, R + 12000, 261.63), fimB = energiaEm(f1.amostras, R + 12000, 523.25);
+  conferir('começa mais A do que B', iniA > iniB * 2, true);
+  conferir('termina mais B do que A', fimB > fimA * 2, true);
+  conferir('B foi afinado com A', energiaEm(f1.amostras, R + 12000, 523.25) > energiaEm(f1.amostras, R + 12000, 440) * 5, true);
+  const f2 = await forjar(A, B, { taxa: R, semente: 7 }), f3 = await forjar(A, B, { taxa: R, semente: 8 });
+  conferir('mesma semente, mesmo som', f1.amostras.every((x, i) => x === f2.amostras[i]), true);
+  conferir('outra semente, outro som', f1.amostras.some((x, i) => Math.abs(x - f3.amostras[i]) > 1e-3), true);
+  const desafinado = await forjar(tom(270, 1), serra(110, 1), { taxa: R, semente: 3 });
+  conferir('afinado na nota mais próxima', [desafinado.root, cents(estimarAltura(desafinado.amostras, R), desafinado.root) < 10], [61, true]);
+  const semAltura = await forjar(ruido, ruido, { taxa: R, semente: 2 });
+  conferir('ruído não ganha root', semAltura.root, null);
+  conferir('limite de 8 s', (await forjar(tom(200, 12), tom(300, 12), { taxa: R, semente: 2 })).amostras.length, R * 8);
+  const caos = await forjar(A, B, { taxa: R, semente: 7, caos: true });
+  conferir('CHAOS é outro som', [caos.amostras.every(Number.isFinite), f1.amostras.slice(0, caos.amostras.length).some((x, i) => Math.abs(x - caos.amostras[i]) > 1e-3)], [true, true]);
+  const so = await forjar(serra(220, 1), serra(220, 1), { taxa: R, semente: 2, mesmo: true });
+  conferir('um som só funde com ele mesmo', [so.amostras.length > 0, so.root], [true, 57]);
+  let erro = ''; try { await forjar(new Float32Array(R), new Float32Array(R), { taxa: R }); } catch (e) { erro = e.message; }
+  conferir('mudos dão erro legível', erro, 'os dois sons estão mudos');
+  let cedeu = 0; await forjar(A, B, { taxa: R, semente: 1, ceder: async () => { cedeu++; } });
+  conferir('a forja cede a vez à página', cedeu > 0, true);
+
+  const r0 = sorteador(1);
+  conferir('sem som não há par', escolherPar([], null, false, r0), null);
+  conferir('um som só faz par com ele', escolherPar([4], 4, false, r0), [4, 4]);
+  conferir('MOD usa o carregado', Array.from({ length: 20 }, () => escolherPar([1, 2, 3], 2, true, r0)).every(([a, b]) => a === 2 && b !== 2), true);
+  conferir('sem MOD, dois diferentes', Array.from({ length: 20 }, () => escolherPar([1, 2, 3], 2, false, r0)).every(([a, b]) => a !== b), true);
+  conferir('MOD sem som carregado sorteia', escolherPar([1, 2], null, true, r0).length, 2);
+  conferir('nome do forjado', nomeForjado('toy_piano.wav', 'um_nome_muito_grande_mesmo.flac'), 'toy_piano + um_nome_muito_gra…');
+  const w = paraWav(Float32Array.from([0, 1, -1]), R), dv = new DataView(w);
+  conferir('WAV do forjado', [w.byteLength, lerTaxa(new Uint8Array(w)), dv.getInt16(46, true), dv.getInt16(48, true)], [50, R, 32767, -32767]);
+}
 
 /* ---- resultado ---- */
 if (falhas.length) {

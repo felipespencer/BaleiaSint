@@ -5,12 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MPK mini</title>
 <link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="instrumento.css">
 </head>
 <body>
 <header>
   <h1>MPK mini</h1>
   <div class="status"><span class="luz" id="luz"></span><span id="status">pedindo acesso MIDI…</span></div>
   <div class="espaco"></div>
+  <nav class="vistas" aria-label="tela"><button type="button" id="ver-controladora">Controladora</button><button type="button" id="ver-instrumento">Instrumento</button></nav>
   <span class="status" id="latencia">som desligado</span>
   <button id="bt-aprender" title="clique aqui, depois num pad, knob ou no joystick da tela, e mexa nele na MPK">aprender</button>
   <button id="bt-som" class="principal">Ligar som</button>
@@ -88,6 +90,8 @@
   </div>
   <p class="legenda" id="legenda"><i></i> deduzido pelo que a MPK manda <i class="t"></i> não dá para ler, mostra o que o app sabe</p>
 </main>
+
+<section id="instrumento" hidden></section>
 
 <script type="module" src="app.js"></script>
 </body>

@@ -4,6 +4,7 @@ import { criarMapa, PADRAO } from './mapa.js';
 import { criarDeducao } from './deducao.js';
 import { criarSom, criarMotor } from './som.js';
 import { ligarTela } from './tela.js';
+import { ligarInstrumento } from './tela-instrumento.js';
 import { descrever, nomeDaNota } from './mensagens.js';
 import { TIMBRES, BANCOS, PARAMETROS, ROTULOS } from './timbres.js';
 import { KITS } from './kits.js';
@@ -197,6 +198,7 @@ function tratar(ev) {
       break;
     }
     case 'knob':
+      if (instrumento.aberto) { instrumento.knob(ev.indice, ev.valor); break; }   // K1 a K8 mandam no sampler
       estado.knobs[ev.indice] = ev.valor;
       if (estado.foco === 'bateria' && som.bateria) {
         const chave = CHAVES_AJUSTE[ev.indice % 4], valor = AJUSTE[chave].real(ev.valor);
@@ -236,6 +238,7 @@ function aoMensagem(m, origem) {
 
 function soltarTudo(motivo) {
   som.sintetizador?.soltarTudo();
+  som.sampler?.soltarTudo();
   estado.teclas.clear(); estado.pads.clear();
   estado.aviso = `notas soltas (${motivo})`;
   marcar();
@@ -252,6 +255,8 @@ const midi = criarMidi({
 });
 
 mapa.aoMudar(() => { deducao.definirPrograma(mapa.programa()); marcar(); });
+
+const instrumento = ligarInstrumento({ $, midi, mapa, deducao, estado, som, marcar });
 
 // controladora clicável: o valor de partida do knob é o que a tela mostra (girado ou guardado)
 const tela = ligarTela({ $, midi, mapa, deducao, estado, marcar, escolherTimbre, TIMBRES, construirTeclado,
@@ -293,6 +298,7 @@ $('bt-som').addEventListener('click', () => {
   som.definirTimbre(estado.timbre);
   som.definirKit(estado.kit);
   aplicarSalvo();
+  instrumento.aoLigar();
   // sem controladora: pede o MIDI de novo dentro do clique, que é quando o Chrome mostra a pergunta de permissão
   if (!estado.conectada) midi.iniciar();
   $('bt-som').textContent = 'som ligado'; $('bt-som').classList.add('ligado');
@@ -328,6 +334,7 @@ function sub(id, s, aceso, classe = 'aceso') {
 
 function pintar() {
   requestAnimationFrame(pintar);
+  instrumento.pintar();
   const agora = performance.now();
   const flashVivo = [...estado.padsFlash.values()].some((t) => agora - t < FLASH_PAD + 20);
   if (!sujo && !flashVivo && !som.ligado) return;
@@ -536,4 +543,4 @@ async function renderizar(segundos, programa) {
 
 /* ---------- arranque ---------- */
 midi.iniciar();
-window.mpk = { injetar: midi.injetar, mapa, deducao, som, estado, salvo, retrato, nivel: () => som.nivel(), centroide: () => som.centroide(), escolherTimbre, escolherKit, gravarDemo, gravarDemos, gravarDemoKit, renderizar, soltarTudo, TIMBRES, KITS };
+window.mpk = { instrumento, injetar: midi.injetar, mapa, deducao, som, estado, salvo, retrato, nivel: () => som.nivel(), centroide: () => som.centroide(), escolherTimbre, escolherKit, gravarDemo, gravarDemos, gravarDemoKit, renderizar, soltarTudo, TIMBRES, KITS };

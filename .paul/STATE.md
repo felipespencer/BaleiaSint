@@ -12,12 +12,13 @@ Ver: .paul/PROJECT.md (atualizado 2026-10-27)
 
 **Valor central:** Felipe liga a MPK mini 3, abre a página e toca na hora, com timbres clássicos, usando todos os
 controles da controladora.
-**Foco atual:** Fase 7 — Instrumento (07-01 planejado); 05-02 e 06-01 seguem abertos no checkpoint de escuta
+**Foco atual:** Fase 7 — Instrumento (07-01 e 07-02 no checkpoint); 05-02 e 06-01 seguem abertos no checkpoint de escuta
 
 ## Posição atual
 
-Novo: Fase 7 (Instrumento) — Planejando. Plano 07-01 criado, aguardando aprovação em .paul/phases/07-instrumento/07-01-PLAN.md (2026-11-02)
-Aberto também: 06-01 (Games) no checkpoint, sem commit, sem WAVs e sem medida do AC-2
+Novo: Fase 7 (Instrumento) — Aplicando. 07-01 com as tarefas 1, 2 e 3 feitas, sem commit, no checkpoint final (Felipe importa um som e toca na MPK). Testado sem a MPK física: Chrome headless, MIDI injetado e mouse real por CDP (2026-11-02)
+07-02 (CRAFT) aplicado sobre o 07-01, também sem commit, a pedido dele ("faz o craft", 2026-11-02), no checkpoint final (importar dois sons, CRAFT, tocar e ouvir). O 07-01 ainda não teve o "aprovado"
+Aberto também: 06-01 (Games) no checkpoint, commit 91447d8, sem WAVs. Picos medidos no C4, vel 100: Ocarina −12,8; Harpa −19,4; Flauta −14,7; Cordas −11,6; Fanfarra −7,1; Coral −13,3; Pulso −21,9; Baixo −6,5 dB. Harpa, Flauta e Pulso ficam abaixo da faixa −14 a −1 do AC-2
 
 Marco: v0.1 Tocar
 Fase: 5 de 7 (Estilos: forró, cumbia e samba) — Aplicando
@@ -38,7 +39,7 @@ Progresso:
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
   ✓        ◐        ○     [05-02 e 06-01 no checkpoint human-verify]
-  ✓        ○        ○     [07-01 criado, aguardando aprovação]
+  ✓        ◐        ○     [07-01 e 07-02 no checkpoint human-verify]
 ```
 
 ## Contexto acumulado
@@ -67,6 +68,18 @@ PLAN ──▶ APPLY ──▶ UNIFY
 - Felipe ouvir os demos dos timbres (demos/*.wav) quando voltar; ele autorizou seguir sem esperar (2026-10-28)
 - Decidir na Fase 2 como trocar de timbre pela controladora (pads do banco B com "shift" na tela, ou PROG SELECT)
 
+### Para o UNIFY do 07-02
+- Método decidido por nós, porque o vídeo só mostra dois sons virando um: fusão espectral de A para B, afinada. Juízo final é o ouvido dele
+- Medido: selftest 180 aprovado; afinação a menos de 10 cents no CRAFT normal; CHAOS mediu 52 cents numa amostra (B invertido e intervalo sorteado confundem a medida, e o CHAOS não promete afinação); 8 s de som forjam em 347 ms, com a maior trava da página em 51 ms
+- Desvios: STRETCH saiu do plano e segue apagado; ROADMAP atualizado; o aviso FORJADO cobria os ícones e foi estreitado; a forja é mono; quando B acaba antes de A, o que resta é A em nível baixo
+- Sons forjados ficam na biblioteca, com o ONESHOTS para apagar: resolve o limite anotado no 07-01
+
+### Para o UNIFY do 07-01
+- Medido por render offline: C4 261,6 Hz, G4 392 Hz, C5 523,2 Hz com som em C4; 12 notas ficam em 8 vozes; cauda −180 dB 2 s depois de soltar; NORM −1,00 dB no buffer; nota com NORM −5,79 dB; acorde de 8 notas −0,14 dB
+- Desvios: joystick para baixo também soma agudos saturados, senão nada mudaria com o filtro todo aberto; `biblioteca.js` decodifica a 48 kHz porque o AudioContext só nasce no clique, e a taxa mostrada é lida do cabeçalho do arquivo; fontes copiadas em `fontes/` com as licenças OFL; rodinha nos knobs; a baleia ficou mais clara e 6 colunas mais curta que na maquete para aparecer entre as rochas
+- Linha de base: os clássicos sem ruído dão os mesmos picos antes e depois; timbres e peças com ruído já variam até 1,9 dB entre duas renderizações do código antigo (e até 3,5 dB antes x depois, na palma 808). `sintetizador.js`, `bateria.js`, `timbres.js` e `kits.js` não mudaram
+- A página passou a abrir na tela do instrumento e a tela cresce até 2×, depois de ele dizer "ta abrindo a interface antiga"
+
 ### Desvios do 05-01 (para o UNIFY)
 - 2026-11-02: pedido "quero que os botoes la sejam clicaveis": tela.js novo; teclas, pads, knobs, joystick e todos os botões funcionam com o mouse, pelo mesmo caminho do MIDI (midi.injetar). Conferido com cliques reais, menos NOTE REPEAT segurado (evento sintético). Botões valem para o que se toca na tela; a MPK física não muda. PROG SELECT na tela passa ao próximo timbre. Em aba em segundo plano a tela não repinta: testar lendo mpk.estado
 - 2026-11-02: "o manchezinho vermelho ainda tem um lado que nao controla o som"; depois de um abafar que ele reprovou ("só abaixa o volume"), joystick para cima = vibrato (70 cents) + tremolo, para baixo = abre o filtro e soma agudos de uma cópia saturada (sintetizador.js, brilho). Testado com Ligar som e MIDI injetado, ao vivo: Pad e Sanfona respondem nos dois lados; agudos sobem em todos os timbres (de +0,6 dB no 303 a +9,9 dB nas Strings) e o volume varia de -2,5 a +7,5 dB. MPK conferida por SysEx: cima CC 1, baixo CC 2. Felipe confirmou na MPK ("agora sim ta legal", 2026-11-02). Pluck decai antes da medida, sem dado útil
@@ -88,11 +101,11 @@ Nenhum.
 
 Última sessão: 2026-11-02
 Parou em: APPLY do 05-02 no checkpoint final; demos em demos/ (11 a 14 e kit-cumbia)
-Depois disso: maquete do instrumento aprovada e plano 07-01 criado. Próxima ação da Fase 7: Felipe aprova o plano e autoriza o commit do 06-01, depois /paul:apply .paul/phases/07-instrumento/07-01-PLAN.md
+Depois disso: 07-01 aplicado, sem commit. Próxima ação da Fase 7: Felipe importa dois sons, clica em CRAFT e toca na MPK; com "aprovado", commit e /paul:unify de 07-01 e 07-02
 Próxima ação da escuta: Felipe toca os 4 timbres e o kit Cumbia e diz o que ajustar; com "aprovado", /paul:unify 05-02 e
   planejar o 05-03 (Samba); a escuta dos 8 clássicos e de Sanfona, Pífano e kit Forró continua pendente
 Como abrir: node servir.mjs → http://localhost:9346 e "Ligar som" (o Chrome pergunta a permissão de MIDI no clique)
-Arquivo de retomada: .paul/phases/05-estilos/05-02-PLAN.md
+Arquivo de retomada: .paul/phases/07-instrumento/07-02-PLAN.md
 
 ---
 *STATE.md — atualizado a cada ação significativa*

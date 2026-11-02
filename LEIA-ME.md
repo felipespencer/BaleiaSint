@@ -1,7 +1,7 @@
 # MPK mini
 
 Instrumento para a Akai MPK mini 3: uma página no Chrome que recebe a controladora por Web MIDI e toca por Web Audio.
-Teclas com 8 sintetizadores clássicos, 6 de forró e cumbia e 8 de games dos anos 90, pads com kits 808, 909, Forró e Cumbia, tudo sintetizado, sem samples, sem instalar nada
+Teclas com 8 sintetizadores clássicos, 6 de forró e cumbia e 8 de games dos anos 90, pads com kits 808, 909, Forró e Cumbia, tudo sintetizado, e um sampler para os seus próprios sons, sem instalar nada
 além do Node.
 
 ## Abrir
@@ -16,6 +16,22 @@ Tudo na tela é clicável, com ou sem a MPK: teclas (arrastar faz glissando), pa
 A tela espelha cada controle: teclas, pads (com o banco), knobs, joystick e os botões locais da MPK, que não mandam
 MIDI mas têm o estado deduzido pelo que chega (oitava, banco, FULL LEVEL, CC, PROG CHANGE, arpejador com divisão,
 NOTE REPEAT). O visor da tela espelha o OLED.
+
+## Instrumento
+
+O botão **Instrumento**, no alto da página, abre a tela do sampler. Clique em **IMPORT** ou arraste um arquivo WAV, MP3, OGG ou FLAC de até 30 s: a forma de onda aparece e o som passa a tocar nas teclas. O programa não traz nenhum sample; os sons são os seus.
+
+Com essa tela aberta:
+
+- As teclas e o joystick mandam no sampler; os pads continuam tocando o kit atual. Sem som importado, as teclas tocam o timbre atual.
+- K1 a K8 são ATTACK, DECAY, SUSTAIN, RELEASE, CUTOFF, DRIVE, DELAY e REVERB. Na tela, os knobs giram arrastando na vertical, com a rodinha ou com as setas; duplo clique volta ao padrão.
+- ROOT é a nota em que o som toca na altura original. OCT e PITCH deslocam tudo.
+
+**CRAFT** funde dois sons da sua biblioteca num som novo, que já vem afinado, entra nas teclas e fica guardado: começa com o ataque de um e termina com o corpo do outro. Com **MOD** ligado, um dos dois é o som carregado. **CHAOS** faz a mesma fusão de um jeito bem menos comportado. **ONESHOTS** lista os sons: um clique carrega, e APAGAR pede confirmação.
+
+**Controladora** volta à tela de sempre, com o timbre e os ajustes de antes. O que aparece apagado na tela do instrumento ainda não funciona e chega nos próximos planos.
+
+Os sons importados ficam guardados só neste navegador, sem ir para o servidor nem para o repositório. Apagar os dados do site apaga os sons.
 
 ## Timbres das teclas
 
@@ -87,7 +103,7 @@ No navegador, com o som ligado: `mpk.gravarDemos()` grava um WAV por timbre em `
 
 `index.html`, `estilo.css`, `app.js` (tela e ligação), `midi.js`, `mensagens.js`, `mapa.js`, `deducao.js`
 (controladora), `som.js` (mestre, limitador), `sintetizador.js` + `timbres.js` (teclas), `bateria.js` + `kits.js`
-(pads), `estado.js` (persistência), `servir.mjs` (servidor), `tools/selftest.mjs`, `maquete.html` (a maquete
+(pads), `tela-instrumento.js` + `instrumento.css` + `sampler.js` + `sampler-calculos.js` + `biblioteca.js` + `forja.js` (instrumento), `estado.js` (persistência), `servir.mjs` (servidor), `tools/selftest.mjs`, `maquete.html` (a maquete
 aprovada), `.paul/` (plano do projeto).
 
 ## Publicar no GitHub

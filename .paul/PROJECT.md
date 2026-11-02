@@ -69,7 +69,6 @@ Nada ainda.
 
 ### Fora do escopo (por enquanto)
 - Sequenciador e gravação (v0.2)
-- Carregar samples do usuário
 - Versão instalável (Electron) e celular
 - Outras controladoras
 
@@ -79,7 +78,7 @@ Nada ainda.
 - Chrome no Windows: Web MIDI e Web Audio; o som só começa depois de um clique (política do navegador)
 - HTML + JS puro, sem build e sem dependência npm; só o Node para servir a página em localhost
 - Latência: AudioContext com latencyHint "interactive"; medir e mostrar na tela
-- Os sons são sintetizados em Web Audio (código próprio). io-808 e Driftbox (MIT) servem de referência das receitas, não de dependência. Samples só se um timbre não convencer
+- Os sons são sintetizados em Web Audio (código próprio). io-808 e Driftbox (MIT) servem de referência das receitas, não de dependência. Os sons que o Felipe importa no instrumento são a exceção (decisão de 2026-11-02); o programa não traz sample nenhum
 
 ### De negócio
 - Software livre, interface em português, como os outros projetos do Felipe
@@ -91,6 +90,7 @@ Nada ainda.
 | Página web em Chrome, sem Electron | Web MIDI e Web Audio bastam; é o mais simples de abrir | 2026-10-27 | Ativa |
 | Mapa medido na controladora real, com modo "aprender" | O programa da MPK do Felipe não é o de fábrica | 2026-10-27 | Ativa |
 | Timbres sintetizados, não samples | Sem licença de terceiros; knobs mexem de verdade no som | 2026-10-27 | Ativa, a confirmar no ouvido |
+| Instrumento com sampler de sons importados | Pedido do Felipe a partir do plugin LEADR: funções e clima iguais, nome e arte próprios. Timbres e kits seguem sintetizados; os sons importados ficam só no navegador dele | 2026-11-02 | Ativa |
 | Pads = bateria, teclas = sintetizador | É o uso natural da MPK e o caminho para a drum machine | 2026-10-27 | Ativa |
 
 ## Métricas de sucesso
