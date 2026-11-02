@@ -29,7 +29,17 @@ Com essa tela aberta:
 
 **CRAFT** funde dois sons da sua biblioteca num som novo, que já vem afinado, entra nas teclas e fica guardado: começa com o ataque de um e termina com o corpo do outro. Com **MOD** ligado, um dos dois é o som carregado. **CHAOS** faz a mesma fusão de um jeito bem menos comportado. **ONESHOTS** lista os sons: um clique carrega, e APAGAR pede confirmação.
 
-**Controladora** volta à tela de sempre, com o timbre e os ajustes de antes. O que aparece apagado na tela do instrumento ainda não funciona e chega nos próximos planos.
+A barra SAMPLE ↔ SYNTH mistura o som carregado com os osciladores. As abas:
+
+- **SAMPLER:** envelope, LOOP, REVERSE, NORM, STRETCH (×2 e ×4, sem mudar a altura), PITCH, filtro e envios.
+- **OSC:** três osciladores com 12 ondas, desenhadas como terrenos. A linha amarela é a POSITION. Fader com GROUP mexe nos três; PITCH LINK faz o mesmo só com o PITCH. FM faz o B modular o A. Os pontos do envelope se arrastam.
+- **INST:** CHOP corta o som em 8 fatias pelos ataques e põe nos pads; VOZES, POLY/MONO, GLIDE, sensibilidade à velocidade e alcance do BEND.
+- **FX:** delay, reverb, chorus, comp, wide e flanger, com BYPASS.
+- **ARP:** 16 passos, divisão, modo, oitavas, swing, latch e BPM.
+
+Em volta da cena: **PRESETS** (8 de fábrica, e SALVAR guarda os seus), **CHORDS** (tipo de acorde), **TEXTURES** (fundo enquanto há nota presa), **HISTORY** (volta a um estado anterior, até recarregar a página) e **LINK** (copia um link com os ajustes, sem o som).
+
+**Controladora** volta à tela de sempre, com o timbre e os ajustes de antes.
 
 Os sons importados ficam guardados só neste navegador, sem ir para o servidor nem para o repositório. Apagar os dados do site apaga os sons.
 
@@ -103,7 +113,7 @@ No navegador, com o som ligado: `mpk.gravarDemos()` grava um WAV por timbre em `
 
 `index.html`, `estilo.css`, `app.js` (tela e ligação), `midi.js`, `mensagens.js`, `mapa.js`, `deducao.js`
 (controladora), `som.js` (mestre, limitador), `sintetizador.js` + `timbres.js` (teclas), `bateria.js` + `kits.js`
-(pads), `tela-instrumento.js` + `instrumento.css` + `sampler.js` + `sampler-calculos.js` + `biblioteca.js` + `forja.js` (instrumento), `estado.js` (persistência), `servir.mjs` (servidor), `tools/selftest.mjs`, `maquete.html` (a maquete
+(pads), `tela-instrumento.js` + `instrumento.css` + `sampler.js` + `sampler-calculos.js` + `biblioteca.js` + `forja.js` + `ondas.js` + `efeitos.js` (instrumento), `estado.js` (persistência), `servir.mjs` (servidor), `tools/selftest.mjs`, `maquete.html` (a maquete
 aprovada), `.paul/` (plano do projeto).
 
 ## Publicar no GitHub

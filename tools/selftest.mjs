@@ -4,6 +4,7 @@ import { decodificar, nomeDaNota } from '../mensagens.js';
 import { criarMapa, PADRAO } from '../mapa.js';
 import { criarDeducao } from '../deducao.js';
 import { forjar, estimarAltura, midiDe, escolherPar, nomeForjado, paraWav, sorteador, fft } from '../forja.js';
+import { ONDAS, harmonicos, cicloDaOnda, terreno, esticar, fatiar, notasDoArp, ACORDES, TEXTURAS, gerarTextura, PRESETS_FABRICA, DIVISOES, MODOS_ARP } from '../ondas.js';
 import { taxaDaNota, processarCanais, ganhoNormalizar, picosDaOnda, CONTROLES, MAPA_K, deKnob, paraKnob, validarInstrumento, padraoInstrumento, nomeNota, lerTaxa, aparar } from '../sampler-calculos.js';
 
 const falhas = [];
@@ -262,6 +263,52 @@ apagar(arm2); conferir('apagar limpa', carregar(arm2), null);
   conferir('nome do forjado', nomeForjado('toy_piano.wav', 'um_nome_muito_grande_mesmo.flac'), 'toy_piano + um_nome_muito_gra…');
   const w = paraWav(Float32Array.from([0, 1, -1]), R), dv = new DataView(w);
   conferir('WAV do forjado', [w.byteLength, lerTaxa(new Uint8Array(w)), dv.getInt16(46, true), dv.getInt16(48, true)], [50, R, 32767, -32767]);
+}
+
+/* ---- ondas.js ---- */
+{
+  conferir('12 ondas', ONDAS.length, 12);
+  for (let i = 0; i < ONDAS.length; i++) {
+    const c = [cicloDaOnda(i, 0, 0.5), cicloDaOnda(i, 1, 0.5)];
+    conferir(`${ONDAS[i].nome}: ciclo válido`, c.every((x) => x.every(Number.isFinite) && x.some((v) => Math.abs(v) > 0.5)), true);
+    conferir(`${ONDAS[i].nome}: terreno válido`, Object.values(terreno(i, 0.5, 0.5)).every((d) => d.length > 0 && !d.includes('NaN')), true);
+  }
+  const distintos = new Set(ONDAS.map((_, i) => [...cicloDaOnda(i, 0.5, 0.5)].map((x) => x.toFixed(2)).join()));
+  conferir('as ondas são diferentes entre si', distintos.size, 12);
+  conferir('POSITION muda o timbre', [...harmonicos(1, 0, 0.5).im].some((x, i) => Math.abs(x - harmonicos(1, 1, 0.5).im[i]) > 0.01), true);
+  conferir('PW muda o PULSO', [...harmonicos(2, 0.5, 0.1).im].some((x, i) => Math.abs(x - harmonicos(2, 0.5, 0.5).im[i]) > 0.01), true);
+
+  const R = 48000, tom = Float32Array.from({ length: R }, (_, i) => Math.sin((2 * Math.PI * 440 * i) / R) * 0.5);
+  const e2 = esticar([tom], 2)[0];
+  conferir('STRETCH dobra a duração', e2.length, R * 2);
+  conferir('STRETCH mantém a altura', Math.abs(1200 * Math.log2(estimarAltura(e2.subarray(R / 2, R + R / 2), R) / 440)) < 15, true);
+  conferir('STRETCH sem NaN', e2.every(Number.isFinite), true);
+  conferir('fator 1 não copia', esticar([tom], 1)[0] === tom, true);
+  conferir('processar com estica', processarCanais([tom], { estica: 2 })[0].length, R * 2);
+
+  const batidas = new Float32Array(R * 2); for (let k = 0; k < 8; k++) for (let i = 0; i < 2000; i++) batidas[k * 12000 + i] = Math.sin(i * 0.2) * Math.exp(-i / 500) * (k % 2 ? 0.7 : 1);
+  const cortes = fatiar(batidas, R);
+  conferir('Chop acha as 8 batidas', cortes.every((c, k) => Math.abs(c - k * 12000) < 960), true);
+  conferir('Chop sem ataques faz fatias iguais', fatiar(tom, R), Array.from({ length: 8 }, (_, i) => i * 6000));
+  conferir('Chop de silêncio', fatiar(new Float32Array(800), R).length, 8);
+
+  conferir('arp sobe', notasDoArp([64, 60, 67], 'SOBE', 1), [60, 64, 67]);
+  conferir('arp desce', notasDoArp([60, 64], 'DESCE', 2), [76, 72, 64, 60]);
+  conferir('arp sobe e desce não repete as pontas', notasDoArp([60, 64, 67], 'SOBE E DESCE', 1), [60, 64, 67, 64]);
+  conferir('arp na ordem tocada', notasDoArp([67, 60], 'ORDEM', 1), [67, 60]);
+  conferir('arp sorteio tem as mesmas notas', notasDoArp([60, 64, 67], 'SORTEIO', 1, sorteador(3)).sort((a, b) => a - b), [60, 64, 67]);
+  conferir('arp vazio', notasDoArp([], 'SOBE', 3), []);
+  conferir('modos e divisões', [MODOS_ARP.length, DIVISOES['1/16']], [5, 4]);
+  conferir('acordes começam na nota tocada', Object.values(ACORDES).every((a) => a[0] === 0), true);
+  conferir('o primeiro acorde da lista é o maior', Object.keys(ACORDES)[0], 'MAIOR');
+  conferir('todo acorde é aceito ao guardar', Object.keys(ACORDES).every((t) => validarInstrumento({ chord: { on: true, tipo: t } }).chord.tipo === t), true);
+  for (const t of TEXTURAS) { const x = gerarTextura(t, 8000); conferir(`textura ${t}`, [x.every(Number.isFinite), x.some((v) => Math.abs(v) > 0.1)], [true, true]); }
+
+  for (const pr of PRESETS_FABRICA) conferir(`preset ${pr.nome} é válido`, JSON.stringify(validarInstrumento({ ...padraoInstrumento(), ...pr.v }).oscs) === JSON.stringify(pr.v.oscs ?? padraoInstrumento().oscs), true);
+  const lixo = validarInstrumento({ oscs: [{ onda: 99, unison: 2.5, nivel: 9 }, 'x', null], fx: { delay: { tempo: 50 }, comp: 3 }, arp: { passos: [1, 2], div: 'X', bpm: 9000, oct: 2 }, eq: { grave: 40 }, envS: { a: -1 }, textura: { nome: 'NADA' } });
+  conferir('lixo aninhado vira padrão', [lixo.oscs[0].onda, lixo.oscs[0].unison, lixo.oscs[0].nivel, lixo.oscs[1].onda, lixo.fx.delay.tempo, lixo.fx.comp.razao, lixo.arp.passos.length, lixo.arp.div, lixo.arp.bpm, lixo.arp.oct, lixo.eq.grave, lixo.envS.a, lixo.textura], [0, 1, 0.8, 1, 0.32, 3, 16, '1/16', 120, 2, 0, 0.01, null]);
+  const guardado = padraoInstrumento(); guardado.oscs[1].on = true; guardado.fx.chorus.on = true; guardado.arp.passos[3] = 0; guardado.textura = { nome: 'MAR', nivel: 0.3 };
+  conferir('ida e volta do estado inteiro', JSON.stringify(validarInstrumento(JSON.parse(JSON.stringify(guardado)))), JSON.stringify(guardado));
 }
 
 /* ---- resultado ---- */

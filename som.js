@@ -61,7 +61,7 @@ export function criarSom() {
   const s = () => motor?.sintetizador;
   // com a tela do instrumento aberta e um som carregado, teclas e joystick vão para o sampler
   let noInstrumento = false;
-  const alvo = () => (noInstrumento && motor?.sampler.temSom ? motor.sampler : s());
+  const alvo = () => (noInstrumento && motor?.sampler.pronto ? motor.sampler : s());
   return {
     ligar, nivel, centroide, latencia,
     teclaOn: (nota, vel) => alvo()?.tocar(nota, vel),

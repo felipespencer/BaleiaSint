@@ -27,7 +27,7 @@ Fases: 4 de 5 concluídas (Fase 5 acrescentada em 2026-10-28 a pedido do Felipe;
 | 4 | Acabamento | 1 | Concluída | 2026-10-28 |
 | 5 | Estilos: forró, cumbia e samba | 4 | Em andamento | — |
 | 6 | Games anos 90 (pedido em 2026-11-02) | 1 | No checkpoint | — |
-| 7 | Instrumento: sampler, CRAFT e osciladores | 5 | Em andamento | — |
+| 7 | Instrumento: sampler, CRAFT e osciladores | 5 | Concluída | 2026-11-02 |
 
 ## Detalhe das fases
 
@@ -129,9 +129,9 @@ timbre com qualquer kit, e um kit próprio escolhendo a peça de cada pad.
 **Planos:**
 - [x] 07-01: Tela da maquete e sampler tocável na MPK (2026-11-02)
 - [x] 07-02: CRAFT, CHAOS, MOD e biblioteca ONESHOTS (2026-11-02)
-- [ ] 07-03: Três osciladores com terrenos 3D, FM e SAMPLE↔SYNTH
-- [ ] 07-04: Chop nos pads, aba INST e os 6 blocos de efeito
-- [ ] 07-05: ARP de 16 passos, CHORD, presets, EQ, TAPE e STRETCH
+- [x] 07-03: Três osciladores com terrenos 3D, FM e SAMPLE↔SYNTH (2026-11-02)
+- [x] 07-04: Chop nos pads, aba INST e os 6 blocos de efeito (2026-11-02)
+- [x] 07-05: ARP de 16 passos, CHORD, presets, EQ, TAPE e STRETCH (2026-11-02)
 
 ## Marcos futuros
 

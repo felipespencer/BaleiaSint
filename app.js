@@ -186,13 +186,16 @@ construirTeclado(estado.base);
 function tratar(ev) {
   switch (ev.controle) {
     case 'tecla':
-      if (ev.ligado) { estado.teclas.set(ev.nota, ev.velocidade); som.teclaOn(ev.nota, ev.velocidade); focar('sintetizador'); }
-      else { estado.teclas.delete(ev.nota); som.teclaOff(ev.nota); }
+      {
+        const noInstrumento = instrumento.tecla(ev.nota, ev.velocidade, ev.ligado);
+        if (ev.ligado) { estado.teclas.set(ev.nota, ev.velocidade); if (!noInstrumento) som.teclaOn(ev.nota, ev.velocidade); focar('sintetizador'); }
+        else { estado.teclas.delete(ev.nota); if (!noInstrumento) som.teclaOff(ev.nota); }
+      }
       if (ev.base !== estado.base && !noCaminhoDaTela) { estado.base = ev.base; construirTeclado(estado.base); }
       break;
     case 'pad': {
       const chave = ev.banco + ev.indice;
-      if (ev.ligado) { estado.pads.set(chave, ev.velocidade); estado.padsFlash.set(chave, performance.now()); som.pad(ev.indice, ev.velocidade); focar('bateria', ev.indice); }
+      if (ev.ligado) { estado.pads.set(chave, ev.velocidade); estado.padsFlash.set(chave, performance.now()); if (!instrumento.pad(ev.indice, ev.velocidade)) som.pad(ev.indice, ev.velocidade); focar('bateria', ev.indice); }
       else estado.pads.delete(chave);
       if (ev.novo) estado.aviso = `banco B: pad ${ev.indice + 1} = nota ${ev.nota} (registrado)`;
       break;

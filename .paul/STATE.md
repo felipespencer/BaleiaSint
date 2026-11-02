@@ -12,11 +12,11 @@ Ver: .paul/PROJECT.md (atualizado 2026-10-27)
 
 **Valor central:** Felipe liga a MPK mini 3, abre a página e toca na hora, com timbres clássicos, usando todos os
 controles da controladora.
-**Foco atual:** Fase 7 — Instrumento (07-01 e 07-02 fechados; próximo 07-03); 05-02 e 06-01 seguem abertos no checkpoint de escuta
+**Foco atual:** Felipe pediu "quero que vc faça tudo depois eu vou editando" (2026-11-02): Fase 7 concluída; seguem Games, samba e estilos, sem esperar a escuta
 
 ## Posição atual
 
-Novo: Fase 7 (Instrumento) — em andamento, 2 de 5 planos. 07-01 (tela e sampler) e 07-02 (CRAFT) fechados: aprovados por Felipe em 2026-11-02, commit 0fcd3aa, SUMMARY de cada um na pasta da fase
+Fase 7 (Instrumento) concluída: 5 de 5 planos, branch fase-7-instrumento, 07-03-SUMMARY para os três últimos
 Aberto também: 06-01 (Games) no checkpoint, commit 91447d8, sem WAVs. Picos medidos no C4, vel 100: Ocarina −12,8; Harpa −19,4; Flauta −14,7; Cordas −11,6; Fanfarra −7,1; Coral −13,3; Pulso −21,9; Baixo −6,5 dB. Harpa, Flauta e Pulso ficam abaixo da faixa −14 a −1 do AC-2
 
 Marco: v0.1 Tocar
@@ -33,14 +33,14 @@ Progresso:
 - Fase 4: [██████████] 100% ✓
 - Fase 5: [████░░░░░░] 40% (05-01 fechado; 05-02 no checkpoint)
 - Fase 6: [████████░░] 80% (06-01 no checkpoint)
-- Fase 7: [████░░░░░░] 40% (07-01 e 07-02 fechados)
+- Fase 7: [██████████] 100% ✓
 
 ## Posição no ciclo
 
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
   ✓        ◐        ○     [05-02 e 06-01 no checkpoint human-verify]
-  ✓        ✓        ✓     [07-01 e 07-02 fechados; pronto para o PLAN do 07-03]
+  ✓        ✓        ✓     [Fase 7 fechada]
 ```
 
 ## Contexto acumulado
@@ -93,11 +93,11 @@ Nenhum.
 
 Última sessão: 2026-11-02
 Parou em: APPLY do 05-02 no checkpoint final; demos em demos/ (11 a 14 e kit-cumbia)
-Depois disso: 07-01 e 07-02 fechados. Próxima ação da Fase 7: /paul:plan do 07-03 (osciladores)
+Depois disso: Fase 7 fechada; ele vai editar depois de pronto
 Próxima ação da escuta: Felipe toca os 4 timbres e o kit Cumbia e diz o que ajustar; com "aprovado", /paul:unify 05-02 e
   planejar o 05-03 (Samba); a escuta dos 8 clássicos e de Sanfona, Pífano e kit Forró continua pendente
 Como abrir: node servir.mjs → http://localhost:9346 e "Ligar som" (o Chrome pergunta a permissão de MIDI no clique)
-Arquivo de retomada: .paul/phases/07-instrumento/07-02-SUMMARY.md
+Arquivo de retomada: .paul/phases/07-instrumento/07-03-SUMMARY.md
 
 ---
 *STATE.md — atualizado a cada ação significativa*
