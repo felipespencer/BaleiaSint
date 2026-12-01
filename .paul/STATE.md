@@ -91,7 +91,10 @@ Nenhum.
 
 ## Continuidade
 
-Última sessão: 2026-11-02
+Pausa: 2026-12-01, "salva e fecha o projeto". Árvore limpa; branches fase-5-estilos e fase-7-instrumento enviados ao GitHub
+Arquivo de retomada atual: .paul/HANDOFF-2026-12-01.md
+
+Última sessão de trabalho: 2026-11-02
 Parou em: APPLY do 05-02 no checkpoint final; demos em demos/ (11 a 14 e kit-cumbia)
 Depois disso: Fases 5 a 7 construídas, branch fase-7-instrumento; ele vai editar depois de pronto; v0.2 drum machine não começou
 Próxima ação da escuta: Felipe toca os 4 timbres e o kit Cumbia e diz o que ajustar; com "aprovado", /paul:unify 05-02 e
